@@ -40,6 +40,7 @@ import './phase-two.css'
 import './phase-three.css'
 import './phase-four.css'
 import './phase-five.css'
+import './pet-dock.css'
 
 function App() {
   const {
@@ -184,7 +185,7 @@ function App() {
     onAppendCaptured: handleAppendCaptured,
     onNotify: notify,
   }
-  const { openMini, miniPortal } = useDocuToolMini(miniWorkspaceProps)
+  const { openMini, miniPortal, miniPetDock } = useDocuToolMini(miniWorkspaceProps)
 
   const handleTemplatesChange = (nextTemplates) => {
     setTemplates(nextTemplates)
@@ -399,6 +400,7 @@ function App() {
           onClose={() => { window.location.href = '/' }}
           onCopy={() => handleMiniCopy(window)} />
         <Toast toast={toast} onDismiss={() => setToast(null)} />
+        {miniPetDock}
         {miniPortal}
       </div>
     )
@@ -444,6 +446,7 @@ function App() {
         )}
 
         <Toast toast={toast} onDismiss={() => setToast(null)} />
+        {miniPetDock}
         {miniPortal}
       </div>
     )
@@ -505,7 +508,8 @@ function App() {
       )}
 
       <Toast toast={toast} onDismiss={() => setToast(null)} />
-      {miniPortal}
+      {miniPetDock}
+        {miniPortal}
     </div>
   )
 }

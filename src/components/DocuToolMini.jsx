@@ -1,5 +1,6 @@
 import { NotesWorkspace } from './NotesWorkspace.jsx'
 import { VisitorCounter } from './VisitorCounter.jsx'
+import { DocuPetIcon } from './DocuToolPet.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import { formatMinimizedElapsed } from '../utils/miniAttention.js'
 import {
@@ -10,7 +11,6 @@ import {
   Maximize2,
   Minimize2,
   Mic,
-  NotebookPen,
   Search,
   Star,
   Square,
@@ -50,6 +50,7 @@ export function DocuToolMini({
   onClose,
   onOpenFloating,
   onMinimize,
+  onDockPet,
   onRestore,
   isMinimized = false,
   minimizedAt = null,
@@ -134,7 +135,7 @@ export function DocuToolMini({
             onClick={onRestore}
             title={`Restore DocuTool Mini · ${attentionMessage}`}
             aria-label={`Restore DocuTool Mini. ${attentionMessage}.`}>
-            <NotebookPen size={22} aria-hidden="true" />
+            <DocuPetIcon size={25} />
             <span>Mini</span>
             <time aria-label="Time since Mini was collapsed">{formatMinimizedElapsed(minimizedAt, tickNow)}</time>
           </button>
@@ -161,8 +162,12 @@ export function DocuToolMini({
             </>
           ) : (
             <>
+            <button type="button" className="docutool-mini__pet-action" onClick={onDockPet}
+              title="Pet Mode: tiny draggable mascot inside this DocuTool tab" aria-label="Switch to tiny DocuTool Pet Mode">
+              <DocuPetIcon size={19} /><span>Pet</span>
+            </button>
             <button type="button" className="docutool-mini__minimize" onClick={onMinimize}
-              title="Collapse Mini into a movable notepad icon" aria-label="Collapse floating DocuTool Mini">
+              title="Compact always-on-top PiP (Chrome controls minimum window size)" aria-label="Compact always-on-top floating Mini">
               <Minimize2 size={16} aria-hidden="true" />
             </button>
             <button type="button" className="docutool-mini__close" onClick={onClose}

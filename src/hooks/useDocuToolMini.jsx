@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { DocuToolMini } from '../components/DocuToolMini.jsx'
+import { DocuToolPet } from '../components/DocuToolPet.jsx'
+import { PET_DOCK_KEY, readPetSession } from '../utils/petDock.js'
 import { CLOCK_ALARMS_KEY, parseClockAlarms } from '../utils/clockAlarms.js'
 import { alarmNeedsAttention } from '../utils/miniAttention.js'
 
@@ -22,6 +24,11 @@ function prepareMiniDocument(targetWindow) {
   })
 }
 
+function loadPetDock() {
+  try { return readPetSession(window.sessionStorage.getItem(PET_DOCK_KEY)) }
+  catch { return null }
+}
+
 export function useDocuToolMini({ onNotify, onCopy, ...miniProps }) {
   const [targetWindow, setTargetWindow] = useState(null)
   const [mode, setMode] = useState(null)
@@ -30,9 +37,19 @@ export function useDocuToolMini({ onNotify, onCopy, ...miniProps }) {
   const [isMinimized, setIsMinimized] = useState(false)
   const [minimizedAt, setMinimizedAt] = useState(null)
   const [hasAlarmAttention, setHasAlarmAttention] = useState(false)
+  const [petDock, setPetDock] = useState(loadPetDock)
+
+  // The docked state and timer survive navigation between DocuTool focus pages.
+  // No note contents are included.
+  useEffect(() => {
+    try {
+      if (petDock) window.sessionStorage.setItem(PET_DOCK_KEY, JSON.stringify(petDock))
+      else window.sessionStorage.removeItem(PET_DOCK_KEY)
+    } catch {}
+  }, [petDock])
 
   useEffect(() => {
-    if (!targetWindow) return undefined
+    if (!targetWindow && !petDock) return undefined
     const refreshAlarm = () => {
       try {
         const alarms = parseClockAlarms(window.localStorage.getItem(CLOCK_ALARMS_KEY))
@@ -48,7 +65,7 @@ export function useDocuToolMini({ onNotify, onCopy, ...miniProps }) {
       window.clearInterval(timer)
       window.removeEventListener('storage', refreshAlarm)
     }
-  }, [targetWindow])
+  }, [targetWindow, petDock])
 
   // The browser controls PiP placement. resizeTo must be called directly from a click.
   const minimizeMini = useCallback(() => {
@@ -62,7 +79,7 @@ export function useDocuToolMini({ onNotify, onCopy, ...miniProps }) {
     }
     setMinimizedAt(Date.now())
     setIsMinimized(true)
-    try { child.resizeTo(260, 116) } catch { /* Browser may prevent window resizing. */ }
+    try { child.resizeTo(240, 74) } catch { /* Browser may prevent window resizing. */ }
   }, [])
 
   const restoreMini = useCallback(() => {
@@ -88,6 +105,12 @@ export function useDocuToolMini({ onNotify, onCopy, ...miniProps }) {
     }
   }, [])
 
+  // Pet Mode closes the browser frame entirely; it is tiny, but only on the DocuTool tab.
+  const dockAsPet = useCallback(() => {
+    closeMini()
+    setPetDock({ startedAt: Date.now() })
+  }, [closeMini])
+
   const attachWindow = useCallback((child, nextMode) => {
     if (!child) return false
 
@@ -95,6 +118,7 @@ export function useDocuToolMini({ onNotify, onCopy, ...miniProps }) {
     targetRef.current = child
     setTargetWindow(child)
     setMode(nextMode)
+    setPetDock(null)
     setIsMinimized(false)
     setMinimizedAt(null)
 
@@ -166,6 +190,7 @@ export function useDocuToolMini({ onNotify, onCopy, ...miniProps }) {
           onCopy={() => onCopy?.(targetWindow)}
           onClose={closeMini}
           onMinimize={minimizeMini}
+          onDockPet={dockAsPet}
           onRestore={restoreMini}
           isMinimized={isMinimized}
           minimizedAt={minimizedAt}
@@ -176,7 +201,21 @@ export function useDocuToolMini({ onNotify, onCopy, ...miniProps }) {
       )
     : null
 
+  const miniPetDock = petDock
+    ? createPortal(
+        <DocuToolPet
+          minimizedAt={petDock.startedAt}
+          hasAlarmAttention={hasAlarmAttention}
+          hasUncopiedDraft={miniProps.hasUncopiedDraft}
+          onRestore={openMini}
+          onDismiss={() => setPetDock(null)}
+        />,
+        document.body,
+      )
+    : null
+
   return {
+    miniPetDock,
     openMini,
     closeMini,
     miniPortal,
