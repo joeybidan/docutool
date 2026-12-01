@@ -1,5 +1,6 @@
-const CHANNELS = [
 import { SectionHeadingLink } from './SectionHeadingLink.jsx'
+
+const CHANNELS = [
   {
     label: 'General',
     url: 'https://teams.cloud.microsoft/l/channel/19%3AUi3xt3150pVgSgAUpFj1YIHiq-dPNwFBFbMfLXlXmfI1%40thread.tacv2/General?groupId=bf218a56-a9de-4bac-a68c-d6e68f1fe394&tenantId=4791286b-0707-4782-8dae-89fe4a320b09',
