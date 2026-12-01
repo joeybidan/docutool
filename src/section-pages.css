@@ -427,3 +427,20 @@
   .section-page--carelinxnews .healthcare-news-list { grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); }
 }
 @media(prefers-reduced-motion:reduce) { .carelinx-news-feature__image { transition:none; } }
+
+/* Dashboard headings are real, keyboard-accessible links to their focused routes. */
+.section-heading-link {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 100%;
+  color: #1759bb !important;
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-thickness: 1.4px;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.section-heading-link:hover { color: #103f8c !important; }
+.section-heading-link:focus-visible { outline: 2px solid #236add; outline-offset: 3px; border-radius: 2px; }

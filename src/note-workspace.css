@@ -105,3 +105,13 @@
 .docutool-mini .note-editor-size-controls {gap:4px;padding:5px;}
 .docutool-mini .note-editor-size-controls > span {display:none;}
 .docutool-mini .note-editor-size-controls button {padding:4px 6px;font-size:10px;}
+
+/* Fit GSD / 1C beside SNOW and Jira without overlapping the note editor. */
+.note-tools-row { gap: 5px; }
+.note-tools-row > a, .note-tools-row > button {
+  min-height: 29px;
+  padding: 5px 7px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.note-tools-row > a { display: inline-flex; align-items: center; }
