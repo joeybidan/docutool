@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { SectionHeadingLink } from './SectionHeadingLink.jsx'
 
 const COMMON_TERMS = [
   'hire',
@@ -100,7 +101,7 @@ export function KnowledgeBaseSearch() {
     <section className="panel knowledge-base-panel" aria-labelledby="knowledge-base-title">
       <div className="panel-heading">
         <div>
-          <h2 id="knowledge-base-title">Knowledge Base Search</h2>
+          <h2 id="knowledge-base-title"><SectionHeadingLink slug="knowledgebasesearch">Knowledge Base Search</SectionHeadingLink></h2>
           <p className="panel-subtitle">Search the correct CareLinx knowledge base without leaving your notes.</p>
         </div>
       </div>

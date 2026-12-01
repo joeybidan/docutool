@@ -1,3 +1,5 @@
+import { SectionHeadingLink } from './SectionHeadingLink.jsx'
+
 const CHANNELS = [
   {
     label: 'General',
@@ -56,7 +58,7 @@ export function SCTeamsChannels() {
     <section className="panel teams-channels-panel" aria-labelledby="teams-channels-title">
       <div className="panel-heading teams-channels-heading">
         <div>
-          <h2 id="teams-channels-title">SC Teams Channels</h2>
+          <h2 id="teams-channels-title"><SectionHeadingLink slug="scteamschannels">SC Teams Channels</SectionHeadingLink></h2>
           <p className="panel-subtitle">CL Payer-Shared</p>
         </div>
         <TeamsLogo />

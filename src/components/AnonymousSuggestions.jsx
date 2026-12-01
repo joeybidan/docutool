@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { SectionHeadingLink } from './SectionHeadingLink.jsx'
 import { MessageSquarePlus, Send } from 'lucide-react'
 import {
   loadPublicSuggestions,
@@ -60,7 +61,7 @@ export function AnonymousSuggestions({ onNotify }) {
     <section className="panel anonymous-suggestions" aria-labelledby="anonymous-suggestions-title">
       <div className="panel-heading">
         <div>
-          <h2 id="anonymous-suggestions-title">Anonymous Suggestions</h2>
+          <h2 id="anonymous-suggestions-title"><SectionHeadingLink slug="anonymoussuggestions">Anonymous Suggestions</SectionHeadingLink></h2>
           <p className="panel-subtitle">Visible to everyone using DocuTool. No name is attached.</p>
         </div>
         <MessageSquarePlus size={18} aria-hidden="true" />

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { SectionHeadingLink } from './SectionHeadingLink.jsx'
 import { Award, Images, X } from 'lucide-react'
 import { buildRouletteEntries } from '../utils/photoRoulette.js'
 
@@ -111,7 +112,7 @@ export function RecognitionStrip({ recognition, staticLayout = false }) {
     <section className="recognition-section" aria-labelledby="recognition-heading">
       <div className="recognition-heading">
         <div>
-          <h2 id="recognition-heading">Team Recognition</h2>
+          <h2 id="recognition-heading"><SectionHeadingLink slug="teamrecognition">Team Recognition</SectionHeadingLink></h2>
           <p>Celebrating thoughtful work and excellent service. Hover to pause and magnify; click for a closer look.</p>
         </div>
         <Award size={20} aria-hidden="true" />
@@ -163,7 +164,7 @@ export function PhotoGalleryStrip({ title, subtitle, items, sectionId, direction
     <section className="recognition-section" aria-labelledby={headingId}>
       <div className="recognition-heading">
         <div>
-          <h2 id={headingId}>{title}</h2>
+          <h2 id={headingId}><SectionHeadingLink slug={sectionId.replace(/-/g, '')}>{title}</SectionHeadingLink></h2>
           <p>{subtitle}</p>
         </div>
         <Images size={20} aria-hidden="true" />

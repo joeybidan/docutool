@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { SectionHeadingLink } from './SectionHeadingLink.jsx'
 import { CalendarDays } from 'lucide-react'
 import { holidaysForYear, HOLIDAY_SOURCES, HOLIDAY_YEARS } from '../constants/holidays.js'
 
@@ -19,7 +20,7 @@ export function HolidaysPanel() {
   const holidays = holidaysForYear(year)
   return <section className="panel holidays-panel" aria-labelledby="holidays-title">
     <div className="panel-heading">
-      <div><h2 id="holidays-title"><CalendarDays size={16} aria-hidden="true" /> Regular Holidays</h2>
+      <div><h2 id="holidays-title"><SectionHeadingLink slug="regularholidays"><CalendarDays size={16} aria-hidden="true" /> Regular Holidays</SectionHeadingLink></h2>
         <p className="panel-subtitle">US federal &amp; Philippine regular holidays.</p></div>
       <label><span className="sr-only">Holiday year</span><select value={year} onChange={(event) => setYear(Number(event.target.value))}>
         {HOLIDAY_YEARS.map((value) => <option key={value}>{value}</option>)}

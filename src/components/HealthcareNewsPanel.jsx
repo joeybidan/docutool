@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { SectionHeadingLink } from './SectionHeadingLink.jsx'
 import { ExternalLink, Image as ImageIcon, Newspaper, RefreshCw, Search } from 'lucide-react'
 
 const GOOGLE_NEWS = 'https://news.google.com/search?q=home%20care%20caregivers%20Medicare%20Medicaid&hl=en-US&gl=US&ceid=US%3Aen'
@@ -69,7 +70,7 @@ export function CarelinxNewsPanel({ image }) {
     <section className="panel healthcare-news-panel carelinx-news-panel" aria-labelledby="carelinx-news-title">
       <div className="panel-heading">
         <div>
-          <h2 id="carelinx-news-title">CareLinx News</h2>
+          <h2 id="carelinx-news-title"><SectionHeadingLink slug="carelinxnews">CareLinx News</SectionHeadingLink></h2>
           <p className="panel-subtitle">Current-month U.S. home care, caregivers, Medicare, Medicaid, and aging news.</p>
         </div>
         <Newspaper size={18} aria-hidden="true" />

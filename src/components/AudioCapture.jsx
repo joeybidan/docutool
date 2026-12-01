@@ -1,4 +1,5 @@
 import { Copy, Eraser, Mic, Square, TextCursorInput } from 'lucide-react'
+import { SectionHeadingLink } from './SectionHeadingLink.jsx'
 import { copyToClipboard } from '../utils/text.js'
 import { Button } from './ui/Button.jsx'
 
@@ -28,7 +29,7 @@ export function AudioCapture({
     <section className="panel audio-capture" aria-labelledby="capture-heading">
       <div className="audio-capture__heading">
         <div>
-          <h2 id="capture-heading">Captured Conversation</h2>
+          <h2 id="capture-heading"><SectionHeadingLink slug="capturedconversation">Captured Conversation</SectionHeadingLink></h2>
           <p className="panel-subtitle">Temporary speech-to-text scratchpad</p>
         </div>
         <span className={`listening-state ${isListening ? 'listening-state--active' : ''}`}>

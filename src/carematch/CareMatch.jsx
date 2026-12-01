@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { SectionHeadingLink } from '../components/SectionHeadingLink.jsx'
 import { newGame, applyAction, assignmentPoints, replay } from './engine.mjs'
 import { MemberAvatar } from './MemberAvatar.jsx'
 import './carematch.css'
@@ -120,7 +121,7 @@ export default function CareMatch() {
   }
 
   return <section className="panel cm-card" aria-label="CareMatch arcade" onKeyDown={keyDown} ref={gameRef} tabIndex={-1}>
-    <header className="cm-header"><h2><span aria-hidden="true">♥</span> CARE<span>MATCH</span></h2>
+    <header className="cm-header"><h2><SectionHeadingLink slug="carematch"><span aria-hidden="true">♥</span> CARE<span>MATCH</span></SectionHeadingLink></h2>
       <div className="cm-score"><small>{round?.mode === 'practice' ? 'PRACTICE' : 'SCORE'}</small><strong>{format(state.score)}</strong></div></header>
     <div className="cm-body">
       <div className="cm-stats" aria-label="Current shift statistics">
