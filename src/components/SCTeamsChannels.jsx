@@ -1,4 +1,5 @@
 const CHANNELS = [
+import { SectionHeadingLink } from './SectionHeadingLink.jsx'
   {
     label: 'General',
     url: 'https://teams.cloud.microsoft/l/channel/19%3AUi3xt3150pVgSgAUpFj1YIHiq-dPNwFBFbMfLXlXmfI1%40thread.tacv2/General?groupId=bf218a56-a9de-4bac-a68c-d6e68f1fe394&tenantId=4791286b-0707-4782-8dae-89fe4a320b09',
@@ -56,7 +57,7 @@ export function SCTeamsChannels() {
     <section className="panel teams-channels-panel" aria-labelledby="teams-channels-title">
       <div className="panel-heading teams-channels-heading">
         <div>
-          <h2 id="teams-channels-title">SC Teams Channels</h2>
+          <h2 id="teams-channels-title"><SectionHeadingLink slug="scteamschannels">SC Teams Channels</SectionHeadingLink></h2>
           <p className="panel-subtitle">CL Payer-Shared</p>
         </div>
         <TeamsLogo />

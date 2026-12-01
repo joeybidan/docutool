@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { SectionHeadingLink } from './SectionHeadingLink.jsx'
 import { CheckSquare2, ChevronDown, ChevronRight, Pencil, Star } from 'lucide-react'
 import { TEMPLATE_GROUPS } from '../constants/defaults.js'
 import { Button } from './ui/Button.jsx'
@@ -28,7 +29,7 @@ export function TemplatePanel({ templates, selectedIds, onToggle, onTemplatesCha
     <aside className="panel template-panel" aria-labelledby="template-heading">
       <div className="panel-heading">
         <div>
-          <h2 id="template-heading">Note Templates</h2>
+          <h2 id="template-heading"><SectionHeadingLink slug="notestemplates">Note Templates</SectionHeadingLink></h2>
           {!isEditing && <p className="panel-subtitle">Select phrases by workflow group.</p>}
         </div>
         {!isEditing && (

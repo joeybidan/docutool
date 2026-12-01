@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { SectionHeadingLink } from './SectionHeadingLink.jsx'
 import { Check, Clock3, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { Button } from './ui/Button.jsx'
 
@@ -55,7 +56,7 @@ export function CallbackList({
     <section className="panel callback-panel" aria-labelledby="callback-list-title">
       <div className="panel-heading">
         <div>
-          <h2 id="callback-list-title">Callback List</h2>
+          <h2 id="callback-list-title"><SectionHeadingLink slug="callbacklist">Callback List</SectionHeadingLink></h2>
           <p className="panel-subtitle">Personal reminders saved only in this browser.</p>
         </div>
         <Button size="small" type="button" onClick={startNew}>
