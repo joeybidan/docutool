@@ -1,6 +1,6 @@
 import { NotesWorkspace } from './NotesWorkspace.jsx'
 import { VisitorCounter } from './VisitorCounter.jsx'
-import { DocuPetIcon } from './DocuToolPet.jsx'
+import { DocuPetIcon, DocuToolPet } from './DocuToolPet.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import { formatMinimizedElapsed } from '../utils/miniAttention.js'
 import {
@@ -53,6 +53,7 @@ export function DocuToolMini({
   onDockPet,
   onRestore,
   isMinimized = false,
+  isPetMode = false,
   minimizedAt = null,
   hasAlarmAttention = false,
   hasUncopiedDraft = false,
@@ -126,10 +127,10 @@ export function DocuToolMini({
   }
 
   return (
-    <main className={`docutool-mini${mode === 'page' ? ' docutool-mini--page' : ''}${isMinimized ? ' docutool-mini--minimized' : ''}`}
+    <main className={`docutool-mini${mode === 'page' ? ' docutool-mini--page' : ''}${isMinimized ? ' docutool-mini--minimized' : ''}${isPetMode ? ' docutool-mini--pet' : ''}`}
       aria-label="DocuTool Mini">
       {mode !== 'page' && (
-        <div className="docutool-mini__compact" hidden={!isMinimized}>
+        <div className="docutool-mini__compact" hidden={!isMinimized || isPetMode}>
           <button type="button"
             className={`docutool-mini__restore${needsAttention ? ' docutool-mini__restore--attention' : ''}`}
             onClick={onRestore}
@@ -140,6 +141,13 @@ export function DocuToolMini({
             <time aria-label="Time since Mini was collapsed">{formatMinimizedElapsed(minimizedAt, tickNow)}</time>
           </button>
           <small>{hasAlarmAttention ? 'Alarm ringing!' : hasUncopiedDraft ? 'Review draft' : 'Drag using title bar'}</small>
+        </div>
+      )}
+      {isPetMode && (
+        <div className="docutool-mini__pet-host">
+          <DocuToolPet minimizedAt={minimizedAt}
+            hasAlarmAttention={hasAlarmAttention} hasUncopiedDraft={hasUncopiedDraft}
+            onRestore={onRestore} onDismiss={onClose} />
         </div>
       )}
       <div className="docutool-mini__expanded" hidden={isMinimized}>
@@ -162,12 +170,16 @@ export function DocuToolMini({
             </>
           ) : (
             <>
-            <button type="button" className="docutool-mini__pet-action" onClick={onDockPet}
-              title="Pet Mode: tiny draggable mascot inside this DocuTool tab" aria-label="Switch to tiny DocuTool Pet Mode">
-              <DocuPetIcon size={19} /><span>Pet</span>
-            </button>
+            {mode === 'pip' && (
+              <button type="button" className="docutool-mini__pet-action" onClick={onDockPet}
+                title="Pet: compact always-on-top Picture-in-Picture (Chrome controls minimum window size)"
+                aria-label="Collapse to always-on-top DocuTool Pet">
+                <DocuPetIcon size={19} /><span>Pet</span>
+              </button>
+            )}
             <button type="button" className="docutool-mini__minimize" onClick={onMinimize}
-              title="Compact always-on-top PiP (Chrome controls minimum window size)" aria-label="Compact always-on-top floating Mini">
+              title={mode === 'pip' ? 'Compact always-on-top PiP (Chrome controls minimum size)' : 'Compact this browser window'}
+              aria-label="Compact floating Mini">
               <Minimize2 size={16} aria-hidden="true" />
             </button>
             <button type="button" className="docutool-mini__close" onClick={onClose}
