@@ -993,3 +993,98 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Keep all Mini editors mounted while the PiP is collapsed, preserving unsaved form inputs. */
+.docutool-mini { display: block; }
+.docutool-mini__expanded {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
+.docutool-mini__expanded[hidden],
+.docutool-mini__compact[hidden] { display: none !important; }
+.docutool-mini__minimize {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #b7cbea;
+  border-radius: 6px;
+  background: #edf4ff;
+  color: #1b55aa;
+  cursor: pointer;
+}
+.docutool-mini__minimize:hover,
+.docutool-mini__minimize:focus-visible { border-color: #2e65be; outline-offset: 2px; }
+.docutool-mini--minimized { min-height: 0; overflow: hidden; }
+.docutool-mini__compact {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+  padding: 5px 7px;
+  background: #f2f6fd;
+}
+.docutool-mini__restore {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 46px;
+  padding: 6px 10px;
+  border: 2px solid #5588d0;
+  border-radius: 12px;
+  background: #fff;
+  color: #114c98;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 800;
+}
+.docutool-mini__restore time {
+  margin-left: auto;
+  color: #536580;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.docutool-mini__restore:hover { background: #e9f2ff; }
+.docutool-mini__restore:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 4px; }
+.docutool-mini__compact small {
+  overflow: hidden;
+  color: #5d6d84;
+  font-size: 9px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.docutool-mini__restore--attention { border-color: #e11d48; color: #9f1239; }
+.docutool-mini__restore--attention::before {
+  position: absolute;
+  z-index: -1;
+  inset: -4px;
+  border-radius: 14px;
+  background: conic-gradient(transparent 0deg 255deg, #ff375c 285deg 360deg);
+  content: '';
+  animation: docutool-mini-alert-orbit 1.8s linear infinite;
+  pointer-events: none;
+}
+@keyframes docutool-mini-alert-orbit { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .docutool-mini__restore--attention::before { animation: none; background: #d21c43; }
+}
+/* A new GSD shortcut must not make the main header or NoteTools overflow. */
+.quick-access-links { gap: 4px; }
+.quick-access-links a:not(.quick-access-focus):not(.quick-access-mini-page),
+.quick-access-links button:not(.quick-access-mini) {
+  padding-inline: 7px;
+  font-size: 10px;
+}
