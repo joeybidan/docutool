@@ -1,13 +1,16 @@
 import { NotesWorkspace } from './NotesWorkspace.jsx'
 import { VisitorCounter } from './VisitorCounter.jsx'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { formatMinimizedElapsed } from '../utils/miniAttention.js'
 import {
   ChevronDown,
   ChevronRight,
   ClipboardList,
   Eraser,
   Maximize2,
+  Minimize2,
   Mic,
+  NotebookPen,
   Search,
   Star,
   Square,
@@ -46,9 +49,25 @@ export function DocuToolMini({
   onAppendCaptured,
   onClose,
   onOpenFloating,
+  onMinimize,
+  onRestore,
+  isMinimized = false,
+  minimizedAt = null,
+  hasAlarmAttention = false,
+  hasUncopiedDraft = false,
   mode,
 }) {
   const [status, setStatus] = useState('')
+  const [tickNow, setTickNow] = useState(() => Date.now())
+  useEffect(() => {
+    if (!isMinimized) return undefined
+    setTickNow(Date.now())
+    const timer = window.setInterval(() => setTickNow(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [isMinimized])
+  const needsAttention = hasAlarmAttention || hasUncopiedDraft
+  const attentionMessage = hasAlarmAttention ? 'Timezone alarm due or ringing'
+    : hasUncopiedDraft ? 'Active note has not been copied with DocuTool' : 'Ready for the next call'
   const [statusType, setStatusType] = useState('success')
   const [activeDrawer, setActiveDrawer] = useState(null)
   const [expandedGroups, setExpandedGroups] = useState(() => new Set(['general-questions']))
@@ -106,8 +125,23 @@ export function DocuToolMini({
   }
 
   return (
-    <main className={mode === 'page' ? 'docutool-mini docutool-mini--page' : 'docutool-mini'}
+    <main className={`docutool-mini${mode === 'page' ? ' docutool-mini--page' : ''}${isMinimized ? ' docutool-mini--minimized' : ''}`}
       aria-label="DocuTool Mini">
+      {mode !== 'page' && (
+        <div className="docutool-mini__compact" hidden={!isMinimized}>
+          <button type="button"
+            className={`docutool-mini__restore${needsAttention ? ' docutool-mini__restore--attention' : ''}`}
+            onClick={onRestore}
+            title={`Restore DocuTool Mini · ${attentionMessage}`}
+            aria-label={`Restore DocuTool Mini. ${attentionMessage}.`}>
+            <NotebookPen size={22} aria-hidden="true" />
+            <span>Mini</span>
+            <time aria-label="Time since Mini was collapsed">{formatMinimizedElapsed(minimizedAt, tickNow)}</time>
+          </button>
+          <small>{hasAlarmAttention ? 'Alarm ringing!' : hasUncopiedDraft ? 'Review draft' : 'Drag using title bar'}</small>
+        </div>
+      )}
+      <div className="docutool-mini__expanded" hidden={isMinimized}>
       <header className="docutool-mini__header">
         <div className="docutool-mini__identity">
           <strong>{mode === 'page' ? <a className="docutool-mini__brand-home" href="/" title="Return to DocuTool dashboard">DocuTool Mini</a> : 'DocuTool Mini'}</strong>
@@ -126,8 +160,14 @@ export function DocuToolMini({
               <button type="button" className="docutool-mini__float" onClick={onOpenFloating}>Float Mini</button>
             </>
           ) : (
+            <>
+            <button type="button" className="docutool-mini__minimize" onClick={onMinimize}
+              title="Collapse Mini into a movable notepad icon" aria-label="Collapse floating DocuTool Mini">
+              <Minimize2 size={16} aria-hidden="true" />
+            </button>
             <button type="button" className="docutool-mini__close" onClick={onClose}
               aria-label="Close floating DocuTool Mini"><X size={16} /></button>
+            </>
           )}
         </div>
       </header>
@@ -306,6 +346,7 @@ export function DocuToolMini({
             </aside>
           )}
         </div>
+      </div>
       </div>
     </main>
   )
