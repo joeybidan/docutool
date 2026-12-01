@@ -50,7 +50,7 @@ export function useDocuToolMini({ onNotify, onCopy, ...miniProps }) {
       window.clearInterval(timer)
       window.removeEventListener('storage', refreshAlarm)
     }
-  }, [targetWindow]
+  }, [targetWindow])
 
   // Keep the browser's always-on-top PiP open. Resize only on a user click.
   const collapseMini = useCallback((petMode) => {
