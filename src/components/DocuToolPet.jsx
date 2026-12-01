@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { formatMinimizedElapsed } from '../utils/miniAttention.js'
-import { clampPetPosition, PET_POSITION_KEY } from '../utils/petDock.js'
 
 // An original DocuTool notepad companion. No image assets, downloads or permissions required.
 export function DocuPetIcon({ size = 42 }) {
@@ -22,85 +21,28 @@ export function DocuPetIcon({ size = 42 }) {
   )
 }
 
-function readSavedPosition() {
-  try {
-    const value = JSON.parse(window.sessionStorage.getItem(PET_POSITION_KEY))
-    if (!Number.isFinite(value?.x) || !Number.isFinite(value?.y)) return null
-    return clampPetPosition(value.x, value.y, window.innerWidth, window.innerHeight)
-  } catch { return null }
-}
-
 export function DocuToolPet({ minimizedAt, hasAlarmAttention, hasUncopiedDraft, onRestore, onDismiss }) {
-  const [position, setPosition] = useState(readSavedPosition)
+  const hostRef = useRef(null)
   const [now, setNow] = useState(() => Date.now())
-  const dragRef = useRef(null)
-  const suppressClickRef = useRef(false)
   const hasAttention = hasAlarmAttention || hasUncopiedDraft
   const status = hasAlarmAttention ? 'Timezone alarm needs attention'
     : hasUncopiedDraft ? 'An active note has not been copied' : 'Ready for your next call'
 
+  // Tick in the Picture-in-Picture context while other windows are in front.
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000)
-    return () => window.clearInterval(timer)
+    const hostWindow = hostRef.current?.ownerDocument.defaultView || window
+    const tick = () => setNow(Date.now())
+    tick()
+    const timer = hostWindow.setInterval(tick, 1000)
+    return () => hostWindow.clearInterval(timer)
   }, [])
-
-  useEffect(() => {
-    if (!position) return
-    try { window.sessionStorage.setItem(PET_POSITION_KEY, JSON.stringify(position)) } catch {}
-  }, [position])
-
-  useEffect(() => {
-    const keepInsideViewport = () => setPosition(current => current
-      ? clampPetPosition(current.x, current.y, window.innerWidth, window.innerHeight) : null)
-    window.addEventListener('resize', keepInsideViewport)
-    return () => window.removeEventListener('resize', keepInsideViewport)
-  }, [])
-
-  function pointerDown(event) {
-    if (event.button !== 0) return
-    const bounds = event.currentTarget.getBoundingClientRect()
-    dragRef.current = {
-      x: event.clientX, y: event.clientY,
-      left: bounds.left, top: bounds.top, moved: false, pointerId: event.pointerId,
-    }
-    try { event.currentTarget.setPointerCapture(event.pointerId) } catch {}
-  }
-
-  function pointerMove(event) {
-    const start = dragRef.current
-    if (!start || start.pointerId !== event.pointerId) return
-    const dx = event.clientX - start.x
-    const dy = event.clientY - start.y
-    if (!start.moved && Math.hypot(dx, dy) <= 5) return
-    start.moved = true
-    setPosition(clampPetPosition(start.left + dx, start.top + dy, window.innerWidth, window.innerHeight))
-  }
-
-  function pointerEnd(event) {
-    const start = dragRef.current
-    if (!start || start.pointerId !== event.pointerId) return
-    if (start.moved) suppressClickRef.current = true
-    dragRef.current = null
-    try { event.currentTarget.releasePointerCapture(event.pointerId) } catch {}
-  }
-
-  function restoreFromPet() {
-    if (suppressClickRef.current) {
-      suppressClickRef.current = false
-      return
-    }
-    onRestore()
-  }
 
   return (
-    <div className={'docutool-pet' + (hasAttention ? ' docutool-pet--attention' : '')}
-      style={position ? { left: position.x, top: position.y, right: 'auto', bottom: 'auto' } : undefined}
-      role="group" aria-label="DocuTool Pet">
-      <button type="button" className="docutool-pet__open"
-        title={'Click to restore floating DocuTool Mini. Drag to move. ' + status + '. Pet is visible on this DocuTool page only.'}
-        aria-label={'Restore DocuTool Mini. ' + status}
-        onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd}
-        onPointerCancel={pointerEnd} onClick={restoreFromPet}>
+    <div ref={hostRef} className={'docutool-pet' + (hasAttention ? ' docutool-pet--attention' : '')}
+      role="group" aria-label="Always-on-top DocuTool Pet">
+      <button type="button" className="docutool-pet__open" onClick={onRestore}
+        title={'Restore full DocuTool Mini. Drag the Picture-in-Picture title bar to move Pet. ' + status + '.'}
+        aria-label={'Restore full DocuTool Mini. ' + status}>
         <span className="docutool-pet__face"><DocuPetIcon size={43} /></span>
         <time className="docutool-pet__time" aria-label="Time since Mini was tucked away">
           {formatMinimizedElapsed(minimizedAt, now)}
@@ -108,7 +50,9 @@ export function DocuToolPet({ minimizedAt, hasAlarmAttention, hasUncopiedDraft, 
         {hasAttention && <span className="docutool-pet__warning" title={status} aria-hidden="true">!</span>}
       </button>
       <button type="button" className="docutool-pet__dismiss" onClick={onDismiss}
-        aria-label="Hide DocuTool Pet" title="Hide Pet. Your saved notes are kept."><X size={12} /></button>
+        aria-label="Close floating DocuTool Pet" title="Close the Pet window. Locally saved notes are kept.">
+        <X size={12} />
+      </button>
     </div>
   )
 }
