@@ -44,10 +44,12 @@ export function useDocuToolMini({ onNotify, onCopy, ...miniProps }) {
       }
     }
     refreshAlarm()
-    const timer = window.setInterval(refreshAlarm, 1000)
+    // Keep the alarm check ticking in the visible PiP context while DocuTool is in the background.
+    const timerWindow = targetWindow?.closed ? window : targetWindow
+    const timer = timerWindow.setInterval(refreshAlarm, 1000)
     window.addEventListener('storage', refreshAlarm)
     return () => {
-      window.clearInterval(timer)
+      timerWindow.clearInterval(timer)
       window.removeEventListener('storage', refreshAlarm)
     }
   }, [targetWindow])

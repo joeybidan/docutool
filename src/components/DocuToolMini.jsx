@@ -1,7 +1,7 @@
 import { NotesWorkspace } from './NotesWorkspace.jsx'
 import { VisitorCounter } from './VisitorCounter.jsx'
 import { DocuPetIcon, DocuToolPet } from './DocuToolPet.jsx'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { formatMinimizedElapsed } from '../utils/miniAttention.js'
 import {
   ChevronDown,
@@ -60,12 +60,14 @@ export function DocuToolMini({
   mode,
 }) {
   const [status, setStatus] = useState('')
+  const miniRef = useRef(null)
   const [tickNow, setTickNow] = useState(() => Date.now())
   useEffect(() => {
     if (!isMinimized) return undefined
+    const timerWindow = miniRef.current?.ownerDocument.defaultView || window
     setTickNow(Date.now())
-    const timer = window.setInterval(() => setTickNow(Date.now()), 1000)
-    return () => window.clearInterval(timer)
+    const timer = timerWindow.setInterval(() => setTickNow(Date.now()), 1000)
+    return () => timerWindow.clearInterval(timer)
   }, [isMinimized])
   const needsAttention = hasAlarmAttention || hasUncopiedDraft
   const attentionMessage = hasAlarmAttention ? 'Timezone alarm due or ringing'
@@ -127,7 +129,7 @@ export function DocuToolMini({
   }
 
   return (
-    <main className={`docutool-mini${mode === 'page' ? ' docutool-mini--page' : ''}${isMinimized ? ' docutool-mini--minimized' : ''}${isPetMode ? ' docutool-mini--pet' : ''}`}
+    <main ref={miniRef} className={`docutool-mini${mode === 'page' ? ' docutool-mini--page' : ''}${isMinimized ? ' docutool-mini--minimized' : ''}${isPetMode ? ' docutool-mini--pet' : ''}`}
       aria-label="DocuTool Mini">
       {mode !== 'page' && (
         <div className="docutool-mini__compact" hidden={!isMinimized || isPetMode}>
