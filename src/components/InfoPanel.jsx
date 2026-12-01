@@ -1,4 +1,5 @@
 import { CloudOff, Link2, Megaphone } from 'lucide-react'
+import { SectionHeadingLink } from './SectionHeadingLink.jsx'
 import { useState } from 'react'
 import { AnnouncementsView } from './AnnouncementsView.jsx'
 import { LinksView } from './LinksView.jsx'
@@ -56,7 +57,7 @@ export function InfoPanel({
 
       <div className="info-panel__body" role="tabpanel">
         <div className="info-panel__title-row">
-          <h2>{activeLabel}</h2>
+          <h2><SectionHeadingLink slug={activeSlug}>{activeLabel}</SectionHeadingLink></h2>
           {loading && <span className="loading-dot" aria-label="Loading shared content" />}
         </div>
         {activeMode === 'announcements' ? (

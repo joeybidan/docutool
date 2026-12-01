@@ -1,4 +1,5 @@
 import { Lightbulb, UserRound } from 'lucide-react'
+import { SectionHeadingLink } from './SectionHeadingLink.jsx'
 import './team-spotlight.css'
 
 export function TeamSpotlight({ item, preview = false }) {
@@ -9,7 +10,7 @@ export function TeamSpotlight({ item, preview = false }) {
     <section className="panel team-spotlight" aria-labelledby={preview ? 'spotlight-preview-title' : 'spotlight-title'}>
       <div className="panel-heading team-spotlight__heading">
         <div>
-          <h2 id={preview ? 'spotlight-preview-title' : 'spotlight-title'}>Team Spotlight</h2>
+          <h2 id={preview ? 'spotlight-preview-title' : 'spotlight-title'}><SectionHeadingLink slug="teamspotlight">Team Spotlight</SectionHeadingLink></h2>
           <p className="panel-subtitle">Get to know a teammate each week.</p>
         </div>
         {visible && item?.weekLabel && <span className="team-spotlight__week">{item.weekLabel}</span>}
