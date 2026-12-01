@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { DocuToolMini } from '../components/DocuToolMini.jsx'
+import { CLOCK_ALARMS_KEY, parseClockAlarms } from '../utils/clockAlarms.js'
+import { alarmNeedsAttention } from '../utils/miniAttention.js'
 
 function prepareMiniDocument(targetWindow) {
   const targetDocument = targetWindow.document
@@ -24,12 +26,61 @@ export function useDocuToolMini({ onNotify, onCopy, ...miniProps }) {
   const [targetWindow, setTargetWindow] = useState(null)
   const [mode, setMode] = useState(null)
   const targetRef = useRef(null)
+  const restoreSizeRef = useRef({ width: 440, height: 760 })
+  const [isMinimized, setIsMinimized] = useState(false)
+  const [minimizedAt, setMinimizedAt] = useState(null)
+  const [hasAlarmAttention, setHasAlarmAttention] = useState(false)
+
+  useEffect(() => {
+    if (!targetWindow) return undefined
+    const refreshAlarm = () => {
+      try {
+        const alarms = parseClockAlarms(window.localStorage.getItem(CLOCK_ALARMS_KEY))
+        setHasAlarmAttention(alarmNeedsAttention(alarms))
+      } catch {
+        setHasAlarmAttention(false)
+      }
+    }
+    refreshAlarm()
+    const timer = window.setInterval(refreshAlarm, 1000)
+    window.addEventListener('storage', refreshAlarm)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener('storage', refreshAlarm)
+    }
+  }, [targetWindow])
+
+  // The browser controls PiP placement. resizeTo must be called directly from a click.
+  const minimizeMini = useCallback(() => {
+    const child = targetRef.current
+    if (!child || child.closed) return
+    const width = child.outerWidth
+    const height = child.outerHeight
+    restoreSizeRef.current = {
+      width: width > 300 ? width : 440,
+      height: height > 250 ? height : 760,
+    }
+    setMinimizedAt(Date.now())
+    setIsMinimized(true)
+    try { child.resizeTo(260, 116) } catch { /* Browser may prevent window resizing. */ }
+  }, [])
+
+  const restoreMini = useCallback(() => {
+    const child = targetRef.current
+    if (!child || child.closed) return
+    const { width, height } = restoreSizeRef.current
+    setIsMinimized(false)
+    setMinimizedAt(null)
+    try { child.resizeTo(width, height) } catch { /* User may resize the PiP manually. */ }
+  }, [])
 
   const closeMini = useCallback(() => {
     const current = targetRef.current
     targetRef.current = null
     setTargetWindow(null)
     setMode(null)
+    setIsMinimized(false)
+    setMinimizedAt(null)
     try {
       if (current && !current.closed) current.close()
     } catch {
@@ -44,12 +95,16 @@ export function useDocuToolMini({ onNotify, onCopy, ...miniProps }) {
     targetRef.current = child
     setTargetWindow(child)
     setMode(nextMode)
+    setIsMinimized(false)
+    setMinimizedAt(null)
 
     const handleClosed = () => {
       if (targetRef.current === child) {
         targetRef.current = null
         setTargetWindow(null)
         setMode(null)
+        setIsMinimized(false)
+        setMinimizedAt(null)
       }
     }
 
@@ -61,6 +116,7 @@ export function useDocuToolMini({ onNotify, onCopy, ...miniProps }) {
   const openMini = useCallback(async () => {
     const existing = targetRef.current
     if (existing && !existing.closed) {
+      if (isMinimized) restoreMini()
       try { existing.focus() } catch {}
       return
     }
@@ -94,7 +150,7 @@ export function useDocuToolMini({ onNotify, onCopy, ...miniProps }) {
 
     attachWindow(popup, 'popup')
     onNotify('Always-on-top mode is unavailable here, so DocuTool Mini opened as a compact window.')
-  }, [attachWindow, onNotify])
+  }, [attachWindow, onNotify, isMinimized, restoreMini])
 
   useEffect(() => () => {
     const current = targetRef.current
@@ -109,6 +165,11 @@ export function useDocuToolMini({ onNotify, onCopy, ...miniProps }) {
           {...miniProps}
           onCopy={() => onCopy?.(targetWindow)}
           onClose={closeMini}
+          onMinimize={minimizeMini}
+          onRestore={restoreMini}
+          isMinimized={isMinimized}
+          minimizedAt={minimizedAt}
+          hasAlarmAttention={hasAlarmAttention}
           mode={mode}
         />,
         targetWindow.document.body,

@@ -25,6 +25,7 @@ import { useLocalWorkspace } from './hooks/useLocalWorkspace.js'
 import { useSharedContent } from './hooks/useSharedContent.js'
 import { useSynchronizedAudioCapture } from './hooks/useSynchronizedAudioCapture.js'
 import { formatCallWrapUpBlock } from './utils/callWrapUp.js'
+import { fingerprintNote, hasUncopiedDraft } from './utils/miniAttention.js'
 import {
   appendTextBlock,
   copyToClipboard,
@@ -58,8 +59,20 @@ function App() {
   const [selectedCallbackIds, setSelectedCallbackIds] = useState(() => new Set())
   const [toast, setToast] = useState(null)
   const [isAdminOpen, setIsAdminOpen] = useState(false)
+  const [copiedNoteFingerprints, setCopiedNoteFingerprints] = useState({})
 
   const activeNote = notes[activeNoteIndex]
+  // Only track a fingerprint after DocuTool's Copy/Review & Copy succeeds.
+  // The draft text never leaves the browser for this reminder.
+  const markActiveNoteCopied = useCallback(() => {
+    setCopiedNoteFingerprints(current => ({
+      ...current,
+      [activeNoteIndex]: fingerprintNote(activeNote, noteHtml[activeNoteIndex]),
+    }))
+  }, [activeNote, activeNoteIndex, noteHtml])
+  const isActiveDraftUncopied = hasUncopiedDraft(
+    activeNote, noteHtml[activeNoteIndex], copiedNoteFingerprints[activeNoteIndex],
+  )
   const selectedTemplates = useMemo(
     () => templates.filter((template) => selectedIds.has(template.id)),
     [selectedIds, templates],
@@ -97,10 +110,11 @@ function App() {
   const handleMiniCopy = useCallback(async (targetWindow) => {
     if (!activeNote) return ''
     await copyToClipboard(activeNote, targetWindow, noteHtml[activeNoteIndex])
+    markActiveNoteCopied()
     const message = `${noteNames[activeNoteIndex]} copied from DocuTool Mini.`
     notify(message)
     return message
-  }, [activeNote, noteHtml, noteNames, activeNoteIndex, notify])
+  }, [activeNote, noteHtml, noteNames, activeNoteIndex, notify, markActiveNoteCopied])
 
   const handleInsertFavorite = useCallback((template) => {
     if (!templates.some(item => item.id === template?.id)) return
@@ -148,6 +162,7 @@ function App() {
     onToggleFavorite: toggleFavoriteTemplate,
     onInsertFavorite: handleInsertFavorite,
     notes,
+    hasUncopiedDraft: isActiveDraftUncopied,
     noteNames, noteHtml, onAdd: addNote, onRename: renameNote, onDelete: deleteNote, saveError,
     activeNoteIndex,
     onActiveNoteIndexChange: setActiveNoteIndex,
@@ -202,6 +217,7 @@ function App() {
   const handleCopy = async () => {
     try {
       await copyToClipboard(activeNote, window, noteHtml[activeNoteIndex])
+      markActiveNoteCopied()
       notify(noteNames[activeNoteIndex] + ' copied to clipboard.')
     } catch (error) {
       notify(error.message, 'error')
