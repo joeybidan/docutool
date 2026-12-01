@@ -54,9 +54,9 @@ export function QuickAccessLinks({ onOpenMini }) {
         <a
           key={item.label}
           href={item.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          title={`Open ${item.label} in a new tab`}
+          target={item.label === 'GSD / 1C' ? undefined : '_blank'}
+          rel={item.label === 'GSD / 1C' ? undefined : 'noopener noreferrer'}
+          title={item.label === 'GSD / 1C' ? 'Open 1C Assistant directly in Microsoft Teams' : `Open ${item.label} in a new tab`}
         >
           {item.label}
         </a>
