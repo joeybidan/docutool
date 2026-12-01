@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { SectionHeadingLink } from './SectionHeadingLink.jsx'
 import { Expand, X } from 'lucide-react'
 
 function formatCountdown(ms) {
@@ -61,13 +62,13 @@ function MediaImage({ item, alt, hoverMagnify = false }) {
   )
 }
 
-export function MonthlyScoresPanel({ title, subtitle, item }) {
+export function MonthlyScoresPanel({ title, subtitle, item, slug }) {
   const titleId = `${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-title`
   return (
     <section className="panel shared-media-panel monthly-scores-panel" aria-labelledby={titleId}>
       <div className="panel-heading">
         <div>
-          <h2 id={titleId}>{title}</h2>
+          <h2 id={titleId}><SectionHeadingLink slug={slug}>{title}</SectionHeadingLink></h2>
           <p className="panel-subtitle">{subtitle}</p>
         </div>
       </div>
@@ -80,6 +81,7 @@ export function QAScoresPanel({ item }) {
   return (
     <MonthlyScoresPanel
       title="QA Scores Rank MTD"
+      slug="qascoresrankmtd"
       subtitle="Monthly QA ranking uploaded by the admin."
       item={item}
     />
@@ -90,13 +92,14 @@ export function CSATScoresPanel({ item }) {
   return (
     <MonthlyScoresPanel
       title="CSAT MTD"
+      slug="csatmtd"
       subtitle="Current month CSAT scores uploaded by the admin."
       item={item}
     />
   )
 }
 
-export function DailyRevealCard({ title, item }) {
+export function DailyRevealCard({ title, item, slug }) {
   const [now, setNow] = useState(() => Date.now())
 
   useEffect(() => {
@@ -116,7 +119,7 @@ export function DailyRevealCard({ title, item }) {
     <section className="panel daily-reveal-card">
       <div className="panel-heading">
         <div>
-          <h2>{title}</h2>
+          <h2><SectionHeadingLink slug={slug}>{title}</SectionHeadingLink></h2>
         </div>
       </div>
       <MediaImage item={item} alt={title} />

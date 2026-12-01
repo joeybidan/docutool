@@ -326,11 +326,11 @@ function App() {
           />
         )
       case 'puzzleoftheday':
-        return <DailyRevealCard title="Puzzle of the Day" item={media.puzzle_of_day} />
+        return <DailyRevealCard slug="puzzleoftheday" title="Puzzle of the Day" item={media.puzzle_of_day} />
       case 'caregiveroftheday':
-        return <DailyRevealCard title="Caregiver of the Day" item={media.caregiver_of_day} />
+        return <DailyRevealCard slug="caregiveroftheday" title="Caregiver of the Day" item={media.caregiver_of_day} />
       case 'sopquizoftheday':
-        return <DailyRevealCard title="SOP Quiz of the Day" item={media.sop_quiz_of_day} />
+        return <DailyRevealCard slug="sopquizoftheday" title="SOP Quiz of the Day" item={media.sop_quiz_of_day} />
       case 'carematch':
         return <CareMatchLauncher />
       case 'teamrecognition':

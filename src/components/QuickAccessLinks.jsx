@@ -1,7 +1,9 @@
 import { Maximize2, NotebookPen } from 'lucide-react'
+import { GSD_ONE_C_URL } from '../constants/essentialLinks.js'
 const QUICK_LINKS = [
   { label: 'SNOW (CTS)', url: 'https://ctsccprod.service-now.com/ss' },
   { label: 'Jira (SC)', url: 'https://arnoldmedia.jira.com/servicedesk/customer/portals?isEligibleForUserSurvey=true' },
+  { label: 'GSD / 1C', url: GSD_ONE_C_URL },
   { label: 'Dorado', url: 'https://dorado-cts.grantthorntonsolutions.ph/1.0.8.2/Report/PayslipWeb' },
   { label: 'HCM', url: 'https://compass.talent.cognizant.com/psp/HCMPRD_1/EMPLOYEE/HRMS/h/?tab=DEFAULT' },
   { label: 'Five9', url: 'https://login.five9.com/' },

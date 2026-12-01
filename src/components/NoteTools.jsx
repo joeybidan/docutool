@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { sanitizeHtml } from '../utils/richText.js'
+import { GSD_ONE_C_URL } from '../constants/essentialLinks.js'
 
 function download(blob, name, doc) {
   const url = URL.createObjectURL(blob)
@@ -81,6 +82,7 @@ export function NoteTools({ note, html, name }) {
           event.preventDefault()
           event.currentTarget.ownerDocument.defaultView.open(url, '_blank', 'popup=yes,width=1100,height=800,noopener,noreferrer')
         }}>{label}</a>)}
+      <a href={GSD_ONE_C_URL} target="_blank" rel="noopener noreferrer" title="Open GSD / 1C in Microsoft Teams">GSD / 1C</a>
       <button type="button" disabled={busy} onClick={e => capture(e, false)}>📷 Screenshot</button>
       <button type="button" disabled={busy && !recording} onClick={e => recording ? recorderRef.current?.stop() : capture(e, true)}>{recording ? '■ Stop recording' : 'Record screen'}</button>
       <button type="button" onClick={e => download(new Blob([note], { type: 'text/plain;charset=utf-8' }), `${name.replace(/[<>:"/\\|?*]/g, '_')}.txt`, e.currentTarget.ownerDocument)}>Save .txt</button>
