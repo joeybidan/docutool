@@ -8,7 +8,10 @@ test('ZIP-only lookup and ZIP+4 accept strictly postal input', () => {
     { city: 'Brooklyn', state: 'NY', zip: '11201' })
   assert.throws(() => parseZipLookupInput({ city: '123 Main Street', state: 'NY', zip: '11201' }), /city name only/)
   assert.throws(() => parseZipLookupInput({ state: 'XX', zip: '11201' }), /state or territory/)
-  assert.throws(() => parseZipLookupInput({ city: 'Brooklyn', state: 'NY' }), /ZIP code, or enter both a city/)
+  assert.deepEqual(parseZipLookupInput({ city: 'Brooklyn', state: 'NY' }),
+    { city: 'Brooklyn', state: 'NY', zip: '' })
+  assert.throws(() => parseZipLookupInput({ city: 'Brooklyn' }), /ZIP code, or enter both a city/)
+  assert.throws(() => parseZipLookupInput({ state: 'NY' }), /ZIP code, or enter both a city/)
   assert.throws(() => parseZipLookupInput({ zip: '123456' }), /5-digit/)
   assert.deepEqual(parseZipLookupInput({ city: 'St. Louis', state: 'MO' }),
     { city: 'St. Louis', state: 'MO', zip: '' })
