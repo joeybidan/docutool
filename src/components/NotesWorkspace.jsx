@@ -7,6 +7,7 @@ import { QuickCallWrapUp } from './QuickCallWrapUp.jsx'
 import { FavoriteTemplates } from './FavoriteTemplates.jsx'
 import { QuickDistanceCheck } from './QuickDistanceCheck.jsx'
 import { ZipAddressCheck } from './ZipAddressCheck.jsx'
+import { PhoneNumberCheck } from './PhoneNumberCheck.jsx'
 import { ReviewCopyPanel } from './ReviewCopyPanel.jsx'
 import { Button } from './ui/Button.jsx'
 
@@ -30,6 +31,7 @@ export function NotesWorkspace({
     <section className="panel notes-workspace" aria-label="Advanced notepad">
       <QuickDistanceCheck compact={compactDistance} onAddToNote={onAddDistance} noteName={names[activeIndex]} />
       <ZipAddressCheck compact={compactDistance} onAddToNote={onAddDistance} noteName={names[activeIndex]} />
+      <PhoneNumberCheck compact={compactDistance} onAddToNote={onAddDistance} noteName={names[activeIndex]} />
       <NoteTools note={note} html={html} name={names[activeIndex]} />
       <NoteTabs activeIndex={activeIndex} onChange={onActiveIndexChange} names={names}
         onAdd={onAdd} onRename={onRename} onDelete={onDelete} note={note} />
