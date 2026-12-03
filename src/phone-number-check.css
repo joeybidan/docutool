@@ -1,0 +1,252 @@
+/* Phone Number Checker — compact, no-upload, two-surface design. */
+.phone-check {
+  min-width: 0;
+  margin: 9px 0 11px;
+  overflow: hidden;
+  border: 1px solid #d4e1f1;
+  border-radius: 10px;
+  background: #fff;
+  color: #23466d;
+  box-shadow: 0 2px 8px rgb(27 70 123 / .035);
+}
+.phone-check__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 11px 12px;
+  border: 0;
+  background: #f2f8ff;
+  color: #1d4c7f;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.phone-check__toggle:hover,
+.phone-check__toggle:focus-visible { background: #e8f2ff; }
+.phone-check__identity, .phone-check__expand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.phone-check__identity > svg { flex: 0 0 auto; color: #2c6ebe; }
+.phone-check__identity strong { font-size: 12px; font-weight: 800; }
+.phone-check__identity small { color: #697f9c; font-size: 10px; font-weight: 500; }
+.phone-check__expand { flex: 0 0 auto; color: #57759b; font-size: 10px; }
+.phone-check__content {
+  display: grid;
+  gap: 11px;
+  padding: 13px;
+  border-top: 1px solid #dce8f4;
+  background: #fff;
+}
+.phone-check__intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: #516b88;
+}
+.phone-check__intro svg { flex: 0 0 auto; color: #3879be; margin-top: 1px; }
+.phone-check__intro p { margin: 0; font-size: 11px; line-height: 1.55; }
+.phone-check__intro strong { color: #1d5087; }
+.phone-check__form { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px; }
+.phone-check__form label { display: grid; flex: 1 1 220px; gap: 5px; min-width: 0; }
+.phone-check__form label > span { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; color: #294f77; font-size: 11px; font-weight: 800; }
+.phone-check__form label small { color: #8a9baf; font-size: 9.5px; font-weight: 500; }
+.phone-check__form input {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+  box-sizing: border-box;
+  padding: 9px 11px;
+  border: 1px solid #c7d9ee;
+  border-radius: 9px;
+  color: #1c3857;
+  background: #fff;
+  outline: none;
+  font: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.phone-check__form input:focus-visible { border-color: #4288cf; box-shadow: 0 0 0 2px rgb(66 136 207 / .2); }
+.phone-check__form input::placeholder { color: #95a7bb; }
+.phone-check__submit {
+  min-height: 38px;
+  padding: 9px 15px;
+  border: 1px solid #2469b9;
+  border-radius: 8px;
+  background: #2469b9;
+  color: #fff;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.phone-check__submit:hover { background: #174f93; }
+.phone-check__clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 9px 11px;
+  border: 1px solid #d4dfec;
+  border-radius: 8px;
+  background: #fff;
+  color: #55718e;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 650;
+}
+.phone-check__clear:hover { background: #f4f7fc; }
+.phone-check__privacy {
+  margin: -3px 0 0;
+  color: #73869f;
+  font-size: 10px;
+  line-height: 1.45;
+}
+.phone-check__result {
+  display: grid;
+  gap: 13px;
+  padding: 13px;
+  border: 1px solid #cbd9ea;
+  border-radius: 10px;
+  background: #f7faff;
+}
+.phone-check__result--possible { border-color: #c0decf; background: #f4fbf7; }
+.phone-check__result--bad { border-color: #eed5ad; background: #fffaf1; }
+.phone-check__result-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #335e8b;
+}
+.phone-check__result--possible .phone-check__result-heading { color: #2a7765; }
+.phone-check__result--bad .phone-check__result-heading { color: #966a29; }
+.phone-check__result-heading > svg { flex: 0 0 auto; margin-top: 2px; }
+.phone-check__result-heading > div { display: grid; min-width: 0; gap: 4px; }
+.phone-check__result-heading strong { color: inherit; font-size: 13px; font-weight: 800; }
+.phone-check__number { color: #1b3757; font-size: clamp(18px, 2.2vw, 24px); font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.phone-check__result-heading p { margin: 0; color: #62788e; font-size: 11px; line-height: 1.5; }
+.phone-check__result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.phone-check__metric {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  min-height: 66px;
+  padding: 11px 12px;
+  border: 1px solid #dce7f1;
+  border-radius: 9px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+.phone-check__metric > span { color: #647f98; font-size: 10px; font-weight: 800; letter-spacing: .035em; }
+.phone-check__metric > strong { color: #1c385b; font-size: 12px; line-height: 1.35; }
+.phone-check__metric > small { color: #7c8ea1; font-size: 10px; line-height: 1.4; }
+.phone-check__metric--wide { grid-column: 1 / -1; }
+.phone-check__note-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.phone-check__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 33px;
+  padding: 7px 10px;
+  border: 1px solid #b9d6ee;
+  border-radius: 8px;
+  background: #fff;
+  color: #286392;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 750;
+}
+.phone-check__copy:hover { background: #eaf5ff; }
+.phone-check__feedback {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: #f1f8ff;
+  color: #2f6589;
+  font-size: 11px;
+}
+.phone-check__provider {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px;
+  border: 1px solid #dbe5f0;
+  border-radius: 10px;
+  background: #f5f8fd;
+}
+.phone-check__provider-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 33px;
+  width: 33px;
+  height: 33px;
+  border: 1px solid #c8dbf0;
+  border-radius: 9px;
+  background: #fff;
+  color: #2869a6;
+}
+.phone-check__provider > div:last-child { display: grid; min-width: 0; gap: 7px; }
+.phone-check__provider strong { color: #254b76; font-size: 12px; line-height: 1.45; }
+.phone-check__provider p { margin: 0; color: #627894; font-size: 11px; line-height: 1.55; }
+.phone-check__provider a {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  min-height: 33px;
+  padding: 7px 10px;
+  border: 1px solid #bdd2ee;
+  border-radius: 8px;
+  background: #fff;
+  color: #2760a0;
+  font-size: 11px;
+  font-weight: 750;
+  text-decoration: none;
+}
+.phone-check__provider a:hover { background: #e8f2ff; }
+.phone-check__provider small { color: #7d8fa3; font-size: 10px; line-height: 1.45; }
+.phone-check__advisory {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid #f2e2bd;
+  border-radius: 8px;
+  background: #fffaf1;
+  color: #836024;
+  font-size: 10.5px;
+  line-height: 1.55;
+}
+.phone-check__advisory svg { flex: 0 0 auto; }
+.docutool-mini .phone-check { margin: 8px 6px; }
+.docutool-mini .phone-check__toggle { min-height: 36px; padding: 8px 9px; }
+.docutool-mini .phone-check__identity { flex-wrap: wrap; }
+.docutool-mini .phone-check__identity small { display: none; }
+.docutool-mini .phone-check__content { padding: 9px; gap: 9px; }
+.docutool-mini .phone-check__form { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.docutool-mini .phone-check__form label { grid-column: 1 / -1; }
+.docutool-mini .phone-check__submit { justify-self: stretch; }
+.docutool-mini .phone-check__result-grid { grid-template-columns: 1fr; }
+.docutool-mini .phone-check__metric--wide { grid-column: auto; }
+.docutool-mini .phone-check__provider { padding: 9px; }
+.docutool-mini .phone-check__provider-icon { display: none; }
+.docutool-mini .phone-check__number { font-size: 17px; }
+@media (max-width: 620px) {
+  .phone-check__identity { flex-wrap: wrap; }
+  .phone-check__identity small { display: none; }
+  .phone-check__form { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .phone-check__form label { grid-column: 1 / -1; }
+  .phone-check__result-grid { grid-template-columns: 1fr; }
+  .phone-check__metric--wide { grid-column: auto; }
+  .phone-check__provider-icon { display: none; }
+}
