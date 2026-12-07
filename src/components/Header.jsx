@@ -1,4 +1,4 @@
-import { Settings } from 'lucide-react'
+import { ClipboardList, Settings } from 'lucide-react'
 import { HourlyQuote } from './HourlyQuote.jsx'
 import { QuickAccessLinks } from './QuickAccessLinks.jsx'
 import { Button } from './ui/Button.jsx'
@@ -20,6 +20,7 @@ export function Header({ onOpenAdmin, onOpenMini, showVisitorCounter = true }) {
 
       <div className="header-utilities">
         <TimezoneClocks />
+        <a className="button button--ghost button--small" href="/coaching" style={{display: 'inline-flex', alignItems: 'center', gap: 6}}><ClipboardList size={15} aria-hidden="true" /> Coaching</a>
         <Button variant="ghost" size="small" onClick={onOpenAdmin}>
           <Settings size={15} aria-hidden="true" />
           Admin
