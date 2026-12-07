@@ -1,0 +1,103 @@
+import { randomBytes } from 'node:crypto'
+import { createClient } from '@supabase/supabase-js'
+
+const reply=(status,body)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}})
+const roles=new Set(['manager','supervisor','qa'])
+const tempPassword=()=>randomBytes(18).toString('base64url')+'!Aa7'
+const columns='user_id,full_name,email,role,active,must_change_password,created_at,updated_at'
+const stop=(message,status=400)=>Object.assign(new Error(message),{status})
+const update=async(db,id,values)=>{
+ const {data,error}=await db.from('coaching_leaders').update({...values,updated_at:new Date().toISOString()}).eq('user_id',id).select(columns).single()
+ if(error)throw stop('Roster update failed. Contact the administrator.',503)
+ return data
+}
+function details(body) {
+ const name=String(body.name||'').trim(), email=String(body.email||'').trim().toLowerCase(), role=body.role
+ if(!name||name.length>160||email.length>254||!/^[^\s@]+@cognizant\.com$/.test(email)||!roles.has(role))throw stop('Enter a name, valid @cognizant.com email and leadership role.')
+ return {full_name:name,email,role}
+}
+export default async function handler(request) {
+ if(request.method!=='POST')return reply(405,{error:'Method not allowed.'})
+ // Production is opt-in. Deploy previews MUST use a separate test project and explicit opt-in.
+ const preview=process.env.CONTEXT!=='production'
+ if(process.env.COACHING_ENABLED!=='true'||(preview&&process.env.COACHING_ALLOW_TEST_BACKEND!=='true'))return reply(503,{error:'Coaching backend is not enabled. Use the fictional GUI preview.'})
+ const url=process.env.SUPABASE_URL||process.env.VITE_SUPABASE_URL
+ const secret=process.env.COACHING_SUPABASE_SECRET_KEY
+ const publishable=process.env.VITE_SUPABASE_PUBLISHABLE_KEY||process.env.VITE_SUPABASE_ANON_KEY
+ const ownerId=process.env.COACHING_OWNER_USER_ID
+ if(!url||!secret||!publishable||!ownerId)return reply(503,{error:'Coaching backend is not configured.'})
+ const token=request.headers.get('authorization')?.match(/^Bearer (.+)$/i)?.[1]
+ if(!token)return reply(401,{error:'Sign in required.'})
+ const opts={auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}
+ const db=createClient(url,secret,opts)
+ try {
+  const {data:auth,error:authError}=await db.auth.getUser(token)
+  const user=auth?.user
+  if(authError||!user)return reply(401,{error:'Sign in required.'})
+  const body=await request.json()
+  const action=body.action
+  const isOwner=user.id===ownerId&&user.app_metadata?.docutool_role==='admin'
+  const {data:leader,error:leaderError}=await db.from('coaching_leaders').select(columns).eq('user_id',user.id).maybeSingle()
+  if(leaderError)throw stop('Coaching roster is not available.',503)
+  if(action==='status'||action==='change-password'){
+   if(!leader?.active||leader.email!==user.email?.toLowerCase())throw stop('Coaching access is not available. Contact your administrator.',403)
+   if(action==='status')return reply(200,{leader})
+   if(!leader.must_change_password)throw stop('Password setup is not pending.')
+   const old=String(body.currentPassword||''),next=String(body.newPassword||'')
+   if(next.length<12||next.length>128||old===next)throw stop('Choose a different password with 12–128 characters.')
+   const verifier=createClient(url,publishable,opts)
+   const {data:verified,error:verifyError}=await verifier.auth.signInWithPassword({email:leader.email,password:old})
+   if(verifyError||verified.user?.id!==user.id)throw stop('Incorrect email or password.',401)
+   const {error}=await db.auth.admin.updateUserById(user.id,{password:next})
+   if(error)throw stop('Password change failed. Contact your administrator.',503)
+   // If this fails the account stays blocked; owner can reset it again.
+   const changed=await update(db,user.id,{must_change_password:false})
+   return reply(200,{leader:changed})
+  }
+  if(!isOwner)throw stop('Only the DocuTool owner can manage leaders.',403)
+  if(action==='list'){
+   const {data,error}=await db.from('coaching_leaders').select(columns).order('full_name')
+   if(error)throw stop('Unable to load roster.',503)
+   return reply(200,{leaders:data})
+  }
+  if(action==='create'){
+   const values=details(body),password=tempPassword()
+   const {data,error}=await db.auth.admin.createUser({email:values.email,password,email_confirm:true})
+   if(error||!data?.user)throw stop('Account could not be created. Check for an existing account.',409)
+   const {data:created,error:insertError}=await db.from('coaching_leaders').insert({user_id:data.user.id,...values}).select(columns).single()
+   if(insertError){
+    await db.auth.admin.deleteUser(data.user.id)
+    throw stop('Roster creation failed; check the account in Supabase before retrying.',503)
+   }
+   return reply(201,{leader:created,temporaryPassword:password})
+  }
+  const id=String(body.id||'')
+  if(!id||id===ownerId)throw stop('Invalid leader.')
+  const {data:target,error:targetError}=await db.from('coaching_leaders').select(columns).eq('user_id',id).maybeSingle()
+  if(targetError||!target)throw stop('Leader not found.',404)
+  if(action==='edit'){
+   const values=details(body)
+   if(values.email!==target.email){
+    // Disable access before changing the login identity. Re-enable only on successful update.
+    await update(db,id,{active:false})
+    const {error}=await db.auth.admin.updateUserById(id,{email:values.email,email_confirm:true})
+    if(error)throw stop('Email update failed; leader remains suspended until reviewed.',409)
+    return reply(200,{leader:await update(db,id,{...values,active:target.active,must_change_password:true})})
+   }
+   return reply(200,{leader:await update(db,id,values)})
+  }
+  if(action==='suspend'||action==='remove'||action==='reactivate'){
+   return reply(200,{leader:await update(db,id,{active:action==='reactivate'})})
+  }
+  if(action==='reset'){
+   await update(db,id,{must_change_password:true})
+   const password=tempPassword()
+   const {error}=await db.auth.admin.updateUserById(id,{password})
+   if(error)throw stop('Reset failed; leader remains blocked until reviewed.',503)
+   return reply(200,{temporaryPassword:password,leader:await update(db,id,{must_change_password:true})})
+  }
+  throw stop('Unknown action.')
+ }catch(error){
+  return reply(error.status||500,{error:error.status?error.message:'Coaching service failed. Contact your administrator.'})
+ }
+}

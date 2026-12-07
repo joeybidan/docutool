@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { AlertTriangle, CheckCircle2, Database, LockKeyhole, LogOut, X } from 'lucide-react'
 import {
   getSignedInAdmin,
@@ -14,6 +14,8 @@ import { SuggestionsManager } from './SuggestionsManager.jsx'
 import { TeamSpotlightManager } from './TeamSpotlightManager.jsx'
 import { Button } from '../ui/Button.jsx'
 
+const LeadersRosterManager = lazy(() => import('./LeadersRosterManager.jsx'))
+
 const ADMIN_TABS = [
   { id: 'announcements', label: 'Announcements' },
   { id: 'links', label: 'SOP & Trainings' },
@@ -23,6 +25,7 @@ const ADMIN_TABS = [
   { id: 'suggestions', label: 'Suggestions' },
   { id: 'dashboard-media', label: 'Dashboard Media' },
   { id: 'team-spotlight', label: 'Team Spotlight' },
+  { id: 'leaders-roster', label: 'Leaders Roster' },
 ]
 
 export function AdminModal({ sharedContent, onRefresh, onNotify, onClose }) {
@@ -289,6 +292,7 @@ export function AdminModal({ sharedContent, onRefresh, onNotify, onClose }) {
                   onNotify={onNotify}
                 />
               )}
+              {activeTab === 'leaders-roster' && <Suspense fallback={<p>Loading roster…</p>}><LeadersRosterManager /></Suspense>}
               {activeTab === 'team-spotlight' && (
                 <TeamSpotlightManager
                   item={adminContent.teamSpotlight}

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useMemo, useState } from 'react'
 import { AdminModal } from './components/admin/AdminModal.jsx'
 import { AnonymousSuggestions } from './components/AnonymousSuggestions.jsx'
 import { AppFooter } from './components/AppFooter.jsx'
@@ -42,7 +42,9 @@ import './phase-four.css'
 import './phase-five.css'
 import './pet-dock.css'
 
-function App() {
+const CoachingPage = lazy(() => import('./components/coaching/CoachingPage.jsx'))
+
+function WorkspaceApp() {
   const {
     templates,
     notes,
@@ -511,4 +513,10 @@ function App() {
   )
 }
 
-export default App
+export default function App() {
+  const path = window.location.pathname.replace(/\/+$/, '').toLowerCase()
+  if (path === '/coaching' || path === '/coaching-preview') {
+    return <Suspense fallback={<main style={{padding: 24}}>Loading Coaching…</main>}><CoachingPage demo={path === '/coaching-preview'} /></Suspense>
+  }
+  return <WorkspaceApp />
+}
