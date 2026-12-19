@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js'
 const reply=(status,body)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}})
 const roles=new Set(['manager','supervisor','qa'])
 const tempPassword=()=>randomBytes(18).toString('base64url')+'!Aa7'
-const columns='user_id,full_name,email,role,active,must_change_password,created_at,updated_at'
+const columns='user_id,full_name,email,role,active,must_change_password,created_at,updated_at,access_after'
 const stop=(message,status=400)=>Object.assign(new Error(message),{status})
 const update=async(db,id,values)=>{
  const {data,error}=await db.from('coaching_leaders').update({...values,updated_at:new Date().toISOString()}).eq('user_id',id).select(columns).single()
@@ -36,9 +36,38 @@ export default async function handler(request) {
   if(authError||!user)return reply(401,{error:'Sign in required.'})
   const body=await request.json()
   const action=body.action
+  let sessionId
+  try{sessionId=JSON.parse(Buffer.from(token.split('.')[1],'base64url').toString('utf8')).session_id}catch{}
+  const sessionArgs={p_actor:user.id,p_email:user.email||'',p_session:sessionId||null}
   const isOwner=user.id===ownerId&&user.app_metadata?.docutool_role==='admin'
   const {data:leader,error:leaderError}=await db.from('coaching_leaders').select(columns).eq('user_id',user.id).maybeSingle()
   if(leaderError)throw stop('Coaching roster is not available.',503)
+  const workspaceActions=new Set(['workspace','save-record','archive-record','save-employee','assign'])
+  if(action==='status'||action==='change-password'||workspaceActions.has(action)){
+   if(!sessionId)throw stop('Sign in again to continue.',401)
+   const {data:valid,error:sessionError}=await db.rpc('coaching_session_valid',sessionArgs)
+   if(sessionError)throw stop('Coaching database setup is incomplete.',503)
+   if(!valid)throw stop('Coaching access is not available. Sign in again or contact your administrator.',403)
+  }
+  if(workspaceActions.has(action)){
+   const calls={
+    workspace:['coaching_workspace',{}],
+    'save-record':['coaching_save_record',{p_record:body.record,p_serial:body.serial||null,p_version:body.version||null,p_request:body.requestId}],
+    'archive-record':['coaching_archive_record',{p_serial:body.serial,p_version:body.version}],
+    'save-employee':['coaching_save_employee',{p_employee:body.employee}],
+    assign:['coaching_assign',{p_leader:body.leaderId,p_employee:body.employeeId,p_grant:body.grant===true}]
+   }
+   const [name,args]=calls[action]
+   const {data,error}=await db.rpc(name,{...sessionArgs,...args})
+   if(error){
+    if(error.code==='42501')throw stop('Coaching access denied. Contact your administrator.',403)
+    if(error.message?.includes('VERSION_CONFLICT'))throw stop('This record changed. Refresh before editing.',409)
+    if(error.message?.includes('IMMUTABLE_IDENTITY'))throw stop('The original employee and coaching date cannot be changed.',400)
+    if(/INVALID_|DUPLICATE_REQUEST|RECORD_UNAVAILABLE/.test(error.message||''))throw stop('Check the employee, date and dropdown values, or refresh the record.',400)
+    throw stop('Coaching request failed. Contact your administrator.',503)
+   }
+   return reply(200,action==='save-record'?{record:data}:data)
+  }
   if(action==='status'||action==='change-password'){
    if(!leader?.active||leader.email!==user.email?.toLowerCase())throw stop('Coaching access is not available. Contact your administrator.',403)
    if(action==='status')return reply(200,{leader})
@@ -51,7 +80,7 @@ export default async function handler(request) {
    const {error}=await db.auth.admin.updateUserById(user.id,{password:next})
    if(error)throw stop('Password change failed. Contact your administrator.',503)
    // If this fails the account stays blocked; owner can reset it again.
-   const changed=await update(db,user.id,{must_change_password:false})
+   const changed=await update(db,user.id,{must_change_password:false,access_after:new Date().toISOString()})
    return reply(200,{leader:changed})
   }
   if(!isOwner)throw stop('Only the DocuTool owner can manage leaders.',403)
@@ -79,22 +108,23 @@ export default async function handler(request) {
    const values=details(body)
    if(values.email!==target.email){
     // Disable access before changing the login identity. Re-enable only on successful update.
-    await update(db,id,{active:false})
-    const {error}=await db.auth.admin.updateUserById(id,{email:values.email,email_confirm:true})
+    await update(db,id,{active:false,access_after:new Date().toISOString()})
+    const password=tempPassword()
+    const {error}=await db.auth.admin.updateUserById(id,{email:values.email,email_confirm:true,password})
     if(error)throw stop('Email update failed; leader remains suspended until reviewed.',409)
-    return reply(200,{leader:await update(db,id,{...values,active:target.active,must_change_password:true})})
+    return reply(200,{temporaryPassword:password,leader:await update(db,id,{...values,active:target.active,must_change_password:true,access_after:new Date().toISOString()})})
    }
    return reply(200,{leader:await update(db,id,values)})
   }
   if(action==='suspend'||action==='remove'||action==='reactivate'){
-   return reply(200,{leader:await update(db,id,{active:action==='reactivate'})})
+   return reply(200,{leader:await update(db,id,{active:action==='reactivate',access_after:new Date().toISOString()})})
   }
   if(action==='reset'){
-   await update(db,id,{must_change_password:true})
+   await update(db,id,{must_change_password:true,access_after:new Date().toISOString()})
    const password=tempPassword()
    const {error}=await db.auth.admin.updateUserById(id,{password})
    if(error)throw stop('Reset failed; leader remains blocked until reviewed.',503)
-   return reply(200,{temporaryPassword:password,leader:await update(db,id,{must_change_password:true})})
+   return reply(200,{temporaryPassword:password,leader:await update(db,id,{must_change_password:true,access_after:new Date().toISOString()})})
   }
   throw stop('Unknown action.')
  }catch(error){

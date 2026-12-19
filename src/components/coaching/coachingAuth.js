@@ -17,6 +17,6 @@ export async function access(action,payload={},owner=false) {
  if(error||!data.session) throw new Error('Please sign in again.')
  const response=await fetch('/.netlify/functions/coaching-access',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+data.session.access_token},body:JSON.stringify({action,...payload}),cache:'no-store'})
  const result=await response.json().catch(()=>({error:'Coaching service is unavailable.'}))
- if(!response.ok) throw new Error(result.error||'Coaching service is unavailable.')
+ if(!response.ok) throw Object.assign(new Error(result.error||'Coaching service is unavailable.'),{status:response.status})
  return result
 }
