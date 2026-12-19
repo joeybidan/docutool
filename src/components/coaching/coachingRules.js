@@ -12,6 +12,7 @@ export const INSTANCES = ['Not Applicable','1st Instance','2nd Instance','3rd In
 export const LEVELS = ['Not Applicable','Level 1 (6 Months Rolloff Period)','Level 2 (9 Months Rolloff Period)','Level 3 (12 Months Rolloff Period)']
 export const CLOSURES = ['Not Applicable','Documented Coaching','Final Verbal Warning','First Written Warning','Final Written Warning']
 export const HANDBOOK = ['Not Applicable','11.0 Undertime/Tardiness/Overbreak','11.0 Attendance – NCNS/Unauthorized Absence','11.0 Conduct and Behavior','11.0 Neglect of Duty','11.0 Job Abandonment','11.0 Use of Company Property','11.0 Confidentiality of Work Environment','11.0 Inappropriate/Prohibited Attire','11.0 Business Confidentiality','AUP - Global Policy']
+export const HANDBOOK_OPTIONS = [...new Set([...HANDBOOK,...CATEGORIES])]
 export const QUARTERS = ['Q1 (Jan-Mar)','Q2 (Apr-Jun)','Q3 (Jul-Sep)','Q4 (Oct-Dec)']
 export const redFlag = category => RED_FLAGS.has(category) ? '🚩 RED FLAG' : '✔ Standard'
 export function dateParts(date) {
@@ -23,7 +24,8 @@ export function dateParts(date) {
 export const EMPLOYEES = [
  {employeeId:'DEMO-001',name:'Employee A',project:'Demo Operations',supervisor:'Supervisor 1',designation:'Demo Associate'},
  {employeeId:'DEMO-002',name:'Employee B',project:'Demo Operations',supervisor:'Supervisor 2',designation:'Demo Associate'},
- {employeeId:'DEMO-003',name:'Employee C',project:'Demo Quality',supervisor:'Supervisor 1',designation:'Demo Associate'}
+ {employeeId:'DEMO-003',name:'Employee C',project:'Demo Quality',supervisor:'Supervisor 1',designation:'Demo Associate'},
+ ...Array.from({length:45},(_,i)=>({employeeId:'DEMO-'+String(i+4).padStart(3,'0'),name:'Demo Employee '+String(i+4).padStart(2,'0'),project:i%3===0?'Demo Quality':'Demo Operations',supervisor:'Supervisor '+(i%2+1),designation:'Demo Associate'}))
 ]
 export function makeRecord(form,records) {
   if (!form.employeeId) throw new Error('Please enter Employee ID before saving.')
@@ -43,7 +45,7 @@ export const DEMO_RECORDS = [
  {employeeId:'DEMO-003',date:'2026-11-14',category:'Performance Coaching',topic:'Review quality checklist',coach:'QA 1',closure:'Documented Coaching'}
 ].reduce((rows,f)=>[...rows,makeRecord({...f,level:'Not Applicable',instance:'Not Applicable',handbook:'Not Applicable',facts:'Fictional example for the interface only.',rca:'Skill Gap',explanation:'Fictional example.',action:'Practice the agreed steps.',supervisorAction:'Review progress.',followup:'Review at the next coaching session.'},rows)],[])
 export function matches(r,f) {
- return (!f.year||String(r.year)===f.year)&&(!f.quarter||r.quarter===f.quarter)&&(!f.employee||r.employeeId===f.employee)&&(!f.coach||r.coach===f.coach)&&(!f.category||r.category===f.category)&&(!f.month||r.date.slice(0,7)===f.month)&&(!f.supervisor||r.supervisor===f.supervisor)&&(!f.closure||r.closure===f.closure)&&(!f.project||r.project===f.project)&&(!f.red||isFlag(r)===(f.red==='flag'))&&(!f.search||FIELDS.some(([k])=>String(r[k]??'').toLowerCase().includes(f.search.toLowerCase())))
+ return (!f.year||String(r.year)===f.year)&&(!f.quarter||r.quarter===f.quarter)&&(!f.employee||r.employeeId===f.employee)&&(!f.coach||(r.coach||'Not stated')===f.coach)&&(!f.category||r.category===f.category)&&(!f.month||r.date.slice(0,7)===f.month)&&(!f.supervisor||(r.supervisor||'Not stated')===f.supervisor)&&(!f.closure||(r.closure||'Not stated')===f.closure)&&(!f.project||r.project===f.project)&&(!f.red||isFlag(r)===(f.red==='flag'))&&(!f.search||FIELDS.some(([k])=>String(r[k]??'').toLowerCase().includes(f.search.toLowerCase())))
 }
 export function csv(rows) {
  const cell=v=>{let s=String(v??'');if(/^[\s]*[=+\-@]|^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}

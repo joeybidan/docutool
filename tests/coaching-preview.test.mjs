@@ -8,3 +8,6 @@ test('filters and CSV injection neutralization',()=>{assert.equal(DEMO_RECORDS.f
 
 import {employeeMatrix,matrixRows,groupCounts,monthsOf,isFlag,ALL_CATEGORIES,RCA_OPTIONS,INSTANCES} from '../src/components/coaching/coachingRules.js'
 test('dashboard counts, zero months and risk indicators match the selected records',()=>{const rows=DEMO_RECORDS;assert.equal(monthsOf(rows,'2026').length,12);assert.equal(groupCounts(rows,'category').reduce((n,r)=>n+r.total,0),3);assert.equal(matrixRows(rows).reduce((n,r)=>n+r.quarters.reduce((s,x)=>s+x,0),0),3);assert.equal(employeeMatrix([{employeeId:rows[0].employeeId}],rows,[],2026)[0].risk,'Green');assert.ok(ALL_CATEGORIES.includes('Documentation & Reporting'));assert.ok(RCA_OPTIONS.includes('Behavioral'));assert.ok(INSTANCES.includes('4th Instance'));assert.equal(rows.filter(isFlag).length,1)})
+
+import {EMPLOYEES,HANDBOOK_OPTIONS} from '../src/components/coaching/coachingRules.js'
+test('preview matches roster scale without real identities and preserves workbook dropdowns',()=>{assert.equal(EMPLOYEES.length,48);assert.equal(new Set(EMPLOYEES.map(e=>e.employeeId)).size,48);assert.ok(EMPLOYEES.every(e=>e.employeeId.startsWith('DEMO-')));assert.ok(HANDBOOK_OPTIONS.includes('Conduct and Behavior'));assert.equal(employeeMatrix(EMPLOYEES,DEMO_RECORDS,DEMO_RECORDS,'2026').length,48)})
