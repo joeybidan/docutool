@@ -304,7 +304,7 @@ export function AdminModal({ sharedContent, onRefresh, onNotify, onClose }) {
                   onNotify={onNotify}
                 />
               )}
-              {activeTab === 'leaders-roster' && <Suspense fallback={<p>Loading roster…</p>}><LeadersRosterManager /></Suspense>}
+              {activeTab === 'leaders-roster' && <Suspense fallback={<p>Loading roster…</p>}><LeadersRosterManager coachingTestOnly={coachingTestOnly} /></Suspense>}
               {activeTab === 'team-spotlight' && (
                 <TeamSpotlightManager
                   item={adminContent.teamSpotlight}
