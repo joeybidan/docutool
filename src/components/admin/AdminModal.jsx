@@ -13,6 +13,7 @@ import { RecognitionManager } from './RecognitionManager.jsx'
 import { SuggestionsManager } from './SuggestionsManager.jsx'
 import { TeamSpotlightManager } from './TeamSpotlightManager.jsx'
 import { Button } from '../ui/Button.jsx'
+import { isCoachingTestPreview } from './adminPreviewMode.js'
 
 const LeadersRosterManager = lazy(() => import('./LeadersRosterManager.jsx'))
 
@@ -30,6 +31,9 @@ const ADMIN_TABS = [
 
 export function AdminModal({ sharedContent, onRefresh, onNotify, onClose }) {
   const modalRef = useRef(null)
+  // The isolated Coaching test project deliberately has no legacy shared-content tables.
+  const coachingTestOnly = isCoachingTestPreview(window.location.hostname, import.meta.env.VITE_SUPABASE_URL)
+  const visibleTabs = coachingTestOnly ? ADMIN_TABS.filter(tab => tab.id === 'leaders-roster') : ADMIN_TABS
   const [password, setPassword] = useState('')
   const [accessEnabled, setAccessEnabled] = useState(false)
   const [email, setEmail] = useState('')
@@ -37,7 +41,7 @@ export function AdminModal({ sharedContent, onRefresh, onNotify, onClose }) {
   const [adminUser, setAdminUser] = useState(null)
   const [authError, setAuthError] = useState('')
   const [authLoading, setAuthLoading] = useState(false)
-  const [activeTab, setActiveTab] = useState('announcements')
+  const [activeTab, setActiveTab] = useState(coachingTestOnly ? 'leaders-roster' : 'announcements')
   const [passwordError, setPasswordError] = useState('')
   const [adminContent, setAdminContent] = useState(sharedContent)
 
@@ -69,6 +73,13 @@ export function AdminModal({ sharedContent, onRefresh, onNotify, onClose }) {
   }, [onClose])
 
   const openAdminWorkspace = async (user) => {
+    // signInAdmin/getSignedInAdmin already enforce the authenticated admin role.
+    // The roster endpoint independently checks the configured owner UUID.
+    if (coachingTestOnly) {
+      setActiveTab('leaders-roster')
+      setAdminUser(user)
+      return
+    }
     const secureContent = await loadAdminContent()
     setAdminContent((current) => ({ ...current, ...secureContent, source: 'supabase' }))
     setAdminUser(user)
@@ -117,6 +128,7 @@ export function AdminModal({ sharedContent, onRefresh, onNotify, onClose }) {
     try {
       await signOutAdmin()
       setAdminUser(null)
+      setActiveTab(coachingTestOnly ? 'leaders-roster' : 'announcements')
       setAdminContent(sharedContent)
       setAccountPassword('')
     } catch (error) {
@@ -138,8 +150,8 @@ export function AdminModal({ sharedContent, onRefresh, onNotify, onClose }) {
       >
         <header className="admin-modal__header">
           <div>
-            <h2 id="admin-modal-title">Manage shared content</h2>
-            <p>Announcements, SOP & Trainings, recognition, Team Spotlight, suggestions, photo roulettes, and dashboard images</p>
+            <h2 id="admin-modal-title">{coachingTestOnly ? 'Coaching test administration' : 'Manage shared content'}</h2>
+            <p>{coachingTestOnly ? 'Isolated test database — only the Leaders Roster is available here.' : 'Announcements, SOP & Trainings, recognition, Team Spotlight, suggestions, photo roulettes, and dashboard images'}</p>
           </div>
           <button className="icon-button" type="button" onClick={onClose} aria-label="Close admin modal">
             <X size={18} />
@@ -214,7 +226,7 @@ export function AdminModal({ sharedContent, onRefresh, onNotify, onClose }) {
                 <span><CheckCircle2 size={15} /> Signed in as {adminUser.email}</span>
                 <span className="source-status source-status--supabase">
                   <Database size={14} />
-                  Supabase connected
+                  {coachingTestOnly ? "Coaching test database" : "Supabase connected"}
                 </span>
               </div>
               <Button size="small" type="button" onClick={handleSignOut} disabled={authLoading}>
@@ -226,7 +238,7 @@ export function AdminModal({ sharedContent, onRefresh, onNotify, onClose }) {
             {authError && <div className="field-error admin-auth-error" role="alert">{authError}</div>}
 
             <div className="admin-tabs" role="tablist" aria-label="Shared content management type">
-              {ADMIN_TABS.map((tab) => (
+              {visibleTabs.map((tab) => (
                 <button
                   key={tab.id}
                   type="button"

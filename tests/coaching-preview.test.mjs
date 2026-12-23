@@ -11,3 +11,14 @@ test('dashboard counts, zero months and risk indicators match the selected recor
 
 import {EMPLOYEES,HANDBOOK_OPTIONS} from '../src/components/coaching/coachingRules.js'
 test('preview matches roster scale without real identities and preserves workbook dropdowns',()=>{assert.equal(EMPLOYEES.length,48);assert.equal(new Set(EMPLOYEES.map(e=>e.employeeId)).size,48);assert.ok(EMPLOYEES.every(e=>e.employeeId.startsWith('DEMO-')));assert.ok(HANDBOOK_OPTIONS.includes('Conduct and Behavior'));assert.equal(employeeMatrix(EMPLOYEES,DEMO_RECORDS,DEMO_RECORDS,'2026').length,48)})
+
+import { isCoachingTestPreview } from '../src/components/admin/adminPreviewMode.js'
+test('isolated roster mode is restricted to preview 30 and the test project',()=>{
+ const host='deploy-preview-30--ctsdocutool.netlify.app',url='https://uufqguddckzkdrxgjzmq.supabase.co'
+ assert.equal(isCoachingTestPreview(host,url),true)
+ assert.equal(isCoachingTestPreview(host,url+'/'),true)
+ assert.equal(isCoachingTestPreview('ctsdocutool.netlify.app',url),false)
+ assert.equal(isCoachingTestPreview(host,'https://blefujvmurpkgmiazbiq.supabase.co'),false)
+ assert.equal(isCoachingTestPreview('deploy-preview-31--ctsdocutool.netlify.app',url),false)
+ assert.equal(isCoachingTestPreview(host,undefined),false)
+})
