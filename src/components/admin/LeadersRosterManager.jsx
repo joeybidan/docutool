@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { access } from '../coaching/coachingAuth.js'
-import { FICTIONAL_TEST_EMAIL } from '../coaching/coachingEmailPolicy.js'
+import { FICTIONAL_TEST_EMAIL, FICTIONAL_STAFF_EMAIL } from '../coaching/coachingEmailPolicy.js'
 import '../coaching/coaching.css'
 const empty={name:'',email:'',role:'supervisor'}
 export default function LeadersRosterManager({coachingTestOnly=false}){
@@ -10,7 +10,7 @@ export default function LeadersRosterManager({coachingTestOnly=false}){
  async function run(action,payload){setBusy(true);setError('');setPassword('');try{const r=await access(action,payload,true);if(r.temporaryPassword)setPassword(r.temporaryPassword);await load();setEditing(null);setForm(empty)}catch(e){setError(e.message);try{await load()}catch{}}finally{setBusy(false)}}
  return <section className="coach-scope coach-roster">
   <div className="coach-heading"><div><h2>Leaders Roster</h2><p>Owner-only access · no invitation emails</p></div><a href="/coaching-preview" target="_blank" rel="noreferrer">GUI preview ↗</a></div>
-  {coachingTestOnly&&<p className="coach-notice">Test only: use {FICTIONAL_TEST_EMAIL} for the fictional manager. Do not add real leaders here.</p>}
+  {coachingTestOnly&&<p className="coach-notice">Test only: use {FICTIONAL_TEST_EMAIL} for the manager and {FICTIONAL_STAFF_EMAIL} for Supervisor/QA testing. Do not add real leaders here.</p>}
   {error&&<div className="coach-error" role="alert">{error}</div>}
   {password&&<div className="coach-notice" role="status"><strong>Temporary password (shown once)</strong><p><code>{password}</code></p><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(password)}catch{setError('Copy failed; select the password manually.')}}}>Copy password</button> <button type="button" onClick={()=>setPassword('')}>Dismiss</button><p>Share privately using an approved channel. The leader must change it before entering Coaching.</p></div>}
   {ready&&<><div className="coach-metrics"><div><small>Registered</small><strong>{rows.length}</strong></div><div><small>Active</small><strong>{rows.filter(r=>r.active&&!r.must_change_password).length}</strong></div><div><small>Setup pending</small><strong>{rows.filter(r=>r.active&&r.must_change_password).length}</strong></div></div>

@@ -23,18 +23,21 @@ test('isolated roster mode is restricted to preview 30 and the test project',()=
  assert.equal(isCoachingTestPreview(host,undefined),false)
 })
 
-import { FICTIONAL_TEST_EMAIL, isAllowedCoachingEmail, allowsFictionalTestEmail } from '../src/components/coaching/coachingEmailPolicy.js'
+import { FICTIONAL_TEST_EMAIL, FICTIONAL_STAFF_EMAIL, isAllowedCoachingEmail, allowsFictionalTestEmail } from '../src/components/coaching/coachingEmailPolicy.js'
 test('fictional test address is allowed only for the explicitly enabled isolated preview',()=>{
  const env={context:'deploy-preview',enabled:'true',allowTestBackend:'true',hostname:'deploy-preview-30--ctsdocutool.netlify.app',url:'https://uufqguddckzkdrxgjzmq.supabase.co'}
  assert.equal(allowsFictionalTestEmail(env),true)
  assert.equal(isAllowedCoachingEmail(FICTIONAL_TEST_EMAIL,env),true)
+ assert.equal(isAllowedCoachingEmail(FICTIONAL_STAFF_EMAIL,env),true)
  assert.equal(isAllowedCoachingEmail('other@example.com',env),false)
  assert.equal(isAllowedCoachingEmail('name@cognizant.com',env),true)
  for(const override of [{context:'production'},{enabled:'false'},{allowTestBackend:'false'},{hostname:'ctsdocutool.netlify.app'},{hostname:'deploy-preview-31--ctsdocutool.netlify.app'},{url:'https://blefujvmurpkgmiazbiq.supabase.co'},{url:undefined}]){
   assert.equal(isAllowedCoachingEmail(FICTIONAL_TEST_EMAIL,{...env,...override}),false)
+  assert.equal(isAllowedCoachingEmail(FICTIONAL_STAFF_EMAIL,{...env,...override}),false)
   assert.equal(isAllowedCoachingEmail('name@cognizant.com',{...env,...override}),true)
  }
  assert.equal(isAllowedCoachingEmail(FICTIONAL_TEST_EMAIL),false)
+ assert.equal(isAllowedCoachingEmail(FICTIONAL_STAFF_EMAIL),false)
  assert.equal(isAllowedCoachingEmail('name@cognizant.com.example.com',env),false)
  assert.equal(isAllowedCoachingEmail('name@gmail.com',env),false)
 })
