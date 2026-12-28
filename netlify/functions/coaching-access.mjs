@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
-import { allowsFictionalTestEmail, isAllowedCoachingEmail } from '../../src/components/coaching/coachingEmailPolicy.js'
+import { allowsFictionalTestEmail, isAllowedCoachingEmail, isCoachingBackendEnabled } from '../../src/components/coaching/coachingEmailPolicy.js'
 
 const reply=(status,body)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}})
 const roles=new Set(['manager','supervisor','qa'])
@@ -17,13 +17,12 @@ function details(body, environment) {
  if(!name||name.length>160||!isAllowedCoachingEmail(email,environment)||!roles.has(role))throw stop(allowsFictionalTestEmail(environment)?'Enter a name, leadership role, and Cognizant email or the designated fictional test email.':'Enter a name, valid @cognizant.com email and leadership role.')
  return {full_name:name,email,role}
 }
-export default async function handler(request) {
+export default async function handler(request, context) {
  if(request.method!=='POST')return reply(405,{error:'Method not allowed.'})
- // Production is opt-in. Deploy previews MUST use a separate test project and explicit opt-in.
- const preview=process.env.CONTEXT!=='production'
- if(process.env.COACHING_ENABLED!=='true'||(preview&&process.env.COACHING_ALLOW_TEST_BACKEND!=='true'))return reply(503,{error:'Coaching backend is not enabled. Use the fictional GUI preview.'})
+ // Use the platform-provided runtime context, not the build-only CONTEXT variable.
  const url=process.env.SUPABASE_URL||process.env.VITE_SUPABASE_URL
- const emailEnvironment={context:process.env.CONTEXT,enabled:process.env.COACHING_ENABLED,allowTestBackend:process.env.COACHING_ALLOW_TEST_BACKEND,hostname:new URL(request.url).hostname,url}
+ const emailEnvironment={context:context?.deploy?.context,enabled:process.env.COACHING_ENABLED,allowTestBackend:process.env.COACHING_ALLOW_TEST_BACKEND,hostname:new URL(request.url).hostname,url}
+ if(!isCoachingBackendEnabled(emailEnvironment))return reply(503,{error:'Coaching backend is not enabled. Use the fictional GUI preview.'})
  const secret=process.env.COACHING_SUPABASE_SECRET_KEY
  const publishable=process.env.VITE_SUPABASE_PUBLISHABLE_KEY||process.env.VITE_SUPABASE_ANON_KEY
  const ownerId=process.env.COACHING_OWNER_USER_ID
