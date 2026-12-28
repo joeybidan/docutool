@@ -18,3 +18,11 @@ export function isAllowedCoachingEmail(email, environment) {
  return /^[^\s@]+@cognizant\.com$/.test(email)
    || (fictionalTestEmails.has(email) && allowsFictionalTestEmail(environment))
 }
+
+// Fail closed on unknown deploy contexts or mismatched database projects.
+export function isCoachingBackendEnabled({context, enabled, allowTestBackend, url} = {}) {
+ if (enabled !== 'true' || typeof url !== 'string') return false
+ const project = url.trim().replace(/\/$/, '')
+ if (context === 'production') return project === 'https://blefujvmurpkgmiazbiq.supabase.co' && allowTestBackend !== 'true'
+ return context === 'deploy-preview' && allowTestBackend === 'true' && project === 'https://uufqguddckzkdrxgjzmq.supabase.co'
+}

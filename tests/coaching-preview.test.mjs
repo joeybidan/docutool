@@ -41,3 +41,13 @@ test('fictional test address is allowed only for the explicitly enabled isolated
  assert.equal(isAllowedCoachingEmail('name@cognizant.com.example.com',env),false)
  assert.equal(isAllowedCoachingEmail('name@gmail.com',env),false)
 })
+
+import { isCoachingBackendEnabled } from '../src/components/coaching/coachingEmailPolicy.js'
+test('runtime activation fails closed and separates production from preview databases',()=>{
+ const production={context:'production',enabled:'true',allowTestBackend:'false',url:'https://blefujvmurpkgmiazbiq.supabase.co'}
+ const preview={context:'deploy-preview',enabled:'true',allowTestBackend:'true',url:'https://uufqguddckzkdrxgjzmq.supabase.co'}
+ assert.equal(isCoachingBackendEnabled(production),true)
+ assert.equal(isCoachingBackendEnabled(preview),true)
+ for(const override of [{context:undefined},{context:'branch-deploy'},{enabled:'false'},{allowTestBackend:'true'},{url:preview.url},{url:undefined}]) assert.equal(isCoachingBackendEnabled({...production,...override}),false)
+ for(const override of [{context:undefined},{context:'production'},{enabled:'false'},{allowTestBackend:'false'},{url:production.url},{url:undefined}]) assert.equal(isCoachingBackendEnabled({...preview,...override}),false)
+})
